@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="space">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,6 +10,209 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <div id="space-stage" class="space-stage" aria-hidden="true">
+    <div class="stars"></div>
+    <div class="nebula n1" aria-hidden="true"></div>
+    <div class="nebula n2" aria-hidden="true"></div>
+    <div class="nebula n3" aria-hidden="true"></div>
+    <svg class="space-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="g-suit" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".55" stop-color="#dde3ee"/>
+          <stop offset="1" stop-color="#a7b0c2"/>
+        </linearGradient>
+        <linearGradient id="g-suitShade" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#b7bfd0"/>
+          <stop offset="1" stop-color="#7b8497"/>
+        </linearGradient>
+        <radialGradient id="g-visor" cx="38%" cy="30%" r="82%">
+          <stop offset="0" stop-color="#e2fcff"/>
+          <stop offset=".35" stop-color="#2f7a9c"/>
+          <stop offset=".7" stop-color="#123247"/>
+          <stop offset="1" stop-color="#050c12"/>
+        </radialGradient>
+        <radialGradient id="g-helmet" cx="34%" cy="28%" r="78%">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".72" stop-color="#e3e8f1"/>
+          <stop offset="1" stop-color="#aab3c4"/>
+        </radialGradient>
+        <linearGradient id="g-pack" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#cfd6e2"/>
+          <stop offset="1" stop-color="#858e9f"/>
+        </linearGradient>
+        <linearGradient id="g-metal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#b9c0cf"/>
+          <stop offset="1" stop-color="#69707f"/>
+        </linearGradient>
+        <radialGradient id="g-grey" cx="36%" cy="26%" r="82%">
+          <stop offset="0" stop-color="#e6ecf5"/>
+          <stop offset=".45" stop-color="#b3bdcb"/>
+          <stop offset=".78" stop-color="#76808f"/>
+          <stop offset="1" stop-color="#3c434f"/>
+        </radialGradient>
+        <linearGradient id="g-greyShade" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#8d97a8"/>
+          <stop offset="1" stop-color="#565f6d"/>
+        </linearGradient>
+        <radialGradient id="g-green" cx="36%" cy="26%" r="82%">
+          <stop offset="0" stop-color="#d9ffa2"/>
+          <stop offset=".45" stop-color="#8fe24a"/>
+          <stop offset=".78" stop-color="#4f9a2c"/>
+          <stop offset="1" stop-color="#1f4a17"/>
+        </radialGradient>
+        <linearGradient id="g-greenShade" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#6fbf3c"/>
+          <stop offset="1" stop-color="#2f6a1f"/>
+        </linearGradient>
+        <radialGradient id="g-eye" cx="40%" cy="34%" r="70%">
+          <stop offset="0" stop-color="#2a2a38"/>
+          <stop offset=".6" stop-color="#0b0b14"/>
+          <stop offset="1" stop-color="#000000"/>
+        </radialGradient>
+      </defs>
+    </svg>
+    <div class="saturn-wrap" aria-hidden="true">
+      <div class="saturn-glow"></div>
+      <svg class="saturn" viewBox="0 0 600 420" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="sat-planet" cx="36%" cy="30%" r="78%">
+            <stop offset="0%" stop-color="#fdf2cf"/>
+            <stop offset="38%" stop-color="#e7c98b"/>
+            <stop offset="70%" stop-color="#b58a48"/>
+            <stop offset="100%" stop-color="#5a3a18"/>
+          </radialGradient>
+          <linearGradient id="sat-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f3e6c6" stop-opacity=".95"/>
+            <stop offset="45%" stop-color="#cdb079" stop-opacity=".85"/>
+            <stop offset="100%" stop-color="#7d5f34" stop-opacity=".9"/>
+          </linearGradient>
+          <linearGradient id="sat-ring2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#fff6dd" stop-opacity=".9"/>
+            <stop offset="100%" stop-color="#a8865a" stop-opacity=".7"/>
+          </linearGradient>
+          <radialGradient id="sat-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f0d9a8" stop-opacity=".5"/>
+            <stop offset="60%" stop-color="#8a5fb0" stop-opacity=".12"/>
+            <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+          </radialGradient>
+          <clipPath id="sat-clip"><circle cx="300" cy="210" r="118"/></clipPath>
+        </defs>
+        <ellipse cx="300" cy="210" rx="290" ry="220" fill="url(#sat-glow)"/>
+        <g transform="rotate(-16 300 210)">
+          <path d="M30 210 A270 72 0 0 1 570 210" fill="none" stroke="url(#sat-ring)" stroke-width="26" opacity=".9"/>
+          <path d="M30 210 A270 72 0 0 1 570 210" fill="none" stroke="url(#sat-ring2)" stroke-width="6" opacity=".7"/>
+          <circle cx="300" cy="210" r="118" fill="url(#sat-planet)"/>
+          <g clip-path="url(#sat-clip)">
+            <ellipse cx="300" cy="150" rx="130" ry="16" fill="#f2dca6" opacity=".35"/>
+            <ellipse cx="300" cy="178" rx="135" ry="12" fill="#8a6636" opacity=".25"/>
+            <ellipse cx="300" cy="206" rx="140" ry="10" fill="#fff0c4" opacity=".3"/>
+            <ellipse cx="300" cy="236" rx="132" ry="12" fill="#7a5a2e" opacity=".28"/>
+            <ellipse cx="300" cy="266" rx="120" ry="14" fill="#e9cf93" opacity=".3"/>
+            <path d="M30 210 A270 72 0 0 0 570 210" fill="none" stroke="#2a1b0a" stroke-width="26" opacity=".22"/>
+          </g>
+          <path d="M30 210 A270 72 0 0 0 570 210" fill="none" stroke="url(#sat-ring)" stroke-width="26"/>
+          <path d="M30 210 A270 72 0 0 0 570 210" fill="none" stroke="url(#sat-ring2)" stroke-width="6" opacity=".85"/>
+          <path d="M300 92 A118 118 0 0 0 300 328" fill="none" stroke="#fff3d0" stroke-width="3" opacity=".35"/>
+        </g>
+      </svg>
+      <div class="orbit orbit-1">
+        <div class="dancer">
+          <svg class="char-astro" viewBox="0 0 140 220" aria-hidden="true" focusable="false">
+            <rect x="92" y="52" width="34" height="86" rx="14" fill="url(#g-pack)"/>
+            <rect x="98" y="60" width="9" height="30" rx="4.5" fill="#6f7889" opacity=".7"/>
+            <path d="M108 70 C150 62 158 124 138 172" fill="none" stroke="#cdd4e0" stroke-width="2" opacity=".45"/>
+            <path d="M52 130 L50 188 Q50 200 61 200 Q72 200 70 188 L66 130" fill="url(#g-suit)"/>
+            <path d="M82 130 L84 188 Q84 200 95 200 Q106 200 104 188 L98 130" fill="url(#g-suitShade)"/>
+            <rect x="42" y="194" width="32" height="16" rx="7" fill="url(#g-metal)"/>
+            <rect x="74" y="194" width="32" height="16" rx="7" fill="url(#g-metal)"/>
+            <path d="M48 60 Q48 44 63 44 L87 44 Q102 44 102 60 L102 140 Q102 152 87 152 L63 152 Q48 152 48 140 Z" fill="url(#g-suit)"/>
+            <rect x="62" y="84" width="26" height="32" rx="5" fill="#252b38"/>
+            <rect x="66" y="88" width="8" height="6" rx="2" fill="#22e0ff"/>
+            <rect x="77" y="88" width="8" height="6" rx="2" fill="#ff2d78"/>
+            <rect x="66" y="99" width="19" height="4" rx="2" fill="#c8ff3d" opacity=".85"/>
+            <circle cx="70" cy="110" r="3" fill="#ffb020"/>
+            <path d="M50 64 Q33 84 40 118 Q42 129 51 126 Q59 124 57 114 Q53 90 61 74 Z" fill="url(#g-suitShade)"/>
+            <path d="M100 64 Q117 84 110 118 Q108 129 99 126 Q91 124 93 114 Q97 90 89 74 Z" fill="url(#g-suit)"/>
+            <circle cx="45" cy="123" r="10" fill="url(#g-metal)"/>
+            <circle cx="105" cy="123" r="10" fill="url(#g-metal)"/>
+            <ellipse cx="75" cy="58" rx="21" ry="6" fill="url(#g-metal)"/>
+            <circle cx="75" cy="33" r="31" fill="url(#g-helmet)"/>
+            <ellipse cx="75" cy="35" rx="23" ry="21" fill="url(#g-visor)"/>
+            <path d="M58 27 Q66 13 85 19" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+            <circle cx="64" cy="42" r="3" fill="#9be9ff" opacity=".8"/>
+          </svg>
+        </div>
+      </div>
+      <div class="orbit orbit-2 rev">
+        <div class="dancer">
+          <svg class="char-alien green" viewBox="0 0 120 190" aria-hidden="true" focusable="false">
+            <path d="M48 18 Q42 4 34 2 M72 18 Q78 4 86 2" fill="none" stroke="url(#g-greenShade)" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="34" cy="2" r="4.5" fill="#d9ffa2"/>
+            <circle cx="86" cy="2" r="4.5" fill="#d9ffa2"/>
+            <path d="M60 80 C41 80 35 98 37 122 L41 168 Q41 180 51 180 L69 180 Q79 180 79 168 L83 122 C85 98 79 80 60 80 Z" fill="url(#g-green)"/>
+            <path d="M38 94 C21 106 17 134 26 152 Q31 160 39 155" fill="none" stroke="url(#g-greenShade)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M82 94 C99 106 103 134 94 152 Q89 160 81 155" fill="none" stroke="url(#g-greenShade)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M50 178 L48 188 M70 178 L72 188" stroke="url(#g-greenShade)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M52 82 L52 72 Q60 67 68 72 L68 82" fill="url(#g-greenShade)"/>
+            <path d="M60 6 C35 6 23 27 26 51 C28 71 42 82 60 82 C78 82 92 71 94 51 C97 27 85 6 60 6 Z" fill="url(#g-green)"/>
+            <ellipse cx="46" cy="45" rx="12" ry="17" transform="rotate(-20 46 45)" fill="url(#g-eye)"/>
+            <ellipse cx="74" cy="45" rx="12" ry="17" transform="rotate(20 74 45)" fill="url(#g-eye)"/>
+            <ellipse cx="42" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
+            <ellipse cx="70" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
+            <circle cx="52" cy="64" r="2" fill="#d9ffa2" opacity=".8"/>
+            <circle cx="66" cy="70" r="1.6" fill="#d9ffa2" opacity=".8"/>
+            <circle cx="62" cy="58" r="1.4" fill="#d9ffa2" opacity=".7"/>
+            <path d="M53 69 Q60 74 67 69" stroke="#1f4a17" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+          </svg>
+        </div>
+      </div>
+      <div class="orbit orbit-3">
+        <div class="dancer">
+          <svg class="char-alien grey" viewBox="0 0 120 190" aria-hidden="true" focusable="false">
+            <path d="M60 80 C41 80 35 98 37 122 L41 168 Q41 180 51 180 L69 180 Q79 180 79 168 L83 122 C85 98 79 80 60 80 Z" fill="url(#g-grey)"/>
+            <path d="M38 94 C21 106 17 134 26 152 Q31 160 39 155" fill="none" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M82 94 C99 106 103 134 94 152 Q89 160 81 155" fill="none" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M50 178 L48 188 M70 178 L72 188" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M52 82 L52 72 Q60 67 68 72 L68 82" fill="url(#g-greyShade)"/>
+            <path d="M60 6 C35 6 23 27 26 51 C28 71 42 82 60 82 C78 82 92 71 94 51 C97 27 85 6 60 6 Z" fill="url(#g-grey)"/>
+            <ellipse cx="46" cy="45" rx="12" ry="17" transform="rotate(-20 46 45)" fill="url(#g-eye)"/>
+            <ellipse cx="74" cy="45" rx="12" ry="17" transform="rotate(20 74 45)" fill="url(#g-eye)"/>
+            <ellipse cx="42" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
+            <ellipse cx="70" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
+            <path d="M60 56 L57 64 M60 56 L63 64" stroke="#3c434f" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+            <path d="M53 69 Q60 74 67 69" stroke="#3c434f" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+          </svg>
+        </div>
+      </div>
+      <div class="orbit orbit-4 rev">
+        <div class="dancer">
+          <svg class="char-alien grey" viewBox="0 0 120 190" aria-hidden="true" focusable="false">
+            <path d="M60 80 C41 80 35 98 37 122 L41 168 Q41 180 51 180 L69 180 Q79 180 79 168 L83 122 C85 98 79 80 60 80 Z" fill="url(#g-grey)"/>
+            <path d="M38 94 C21 106 17 134 26 152 Q31 160 39 155" fill="none" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M82 94 C99 106 103 134 94 152 Q89 160 81 155" fill="none" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M50 178 L48 188 M70 178 L72 188" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M52 82 L52 72 Q60 67 68 72 L68 82" fill="url(#g-greyShade)"/>
+            <path d="M60 6 C35 6 23 27 26 51 C28 71 42 82 60 82 C78 82 92 71 94 51 C97 27 85 6 60 6 Z" fill="url(#g-grey)"/>
+            <ellipse cx="46" cy="45" rx="12" ry="17" transform="rotate(-20 46 45)" fill="url(#g-eye)"/>
+            <ellipse cx="74" cy="45" rx="12" ry="17" transform="rotate(20 74 45)" fill="url(#g-eye)"/>
+            <ellipse cx="42" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
+            <ellipse cx="70" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
+            <path d="M60 56 L57 64 M60 56 L63 64" stroke="#3c434f" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+            <path d="M53 69 Q60 74 67 69" stroke="#3c434f" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="notes" aria-hidden="true">
+      <div class="note">♫</div>
+      <div class="note">♪</div>
+      <div class="note">♫</div>
+      <div class="note">♪</div>
+      <div class="note">♫</div>
+      <div class="note">♪</div>
+    </div>
+  </div>
   <div class="bg-glow" aria-hidden="true"></div>
   <div class="bg-grid" aria-hidden="true"></div>
 
@@ -25,6 +228,7 @@
       <span id="status" class="pill">booting</span>
       <button id="btn-share" class="btn tiny ghost" disabled title="Copy a link to this set recipe">↗ share set</button>
       <a id="link-github" class="btn tiny ghost" href="https://github.com/rjn01/Universal-DJ" target="_blank" rel="noopener">github</a>
+      <button id="btn-theme" class="btn tiny ghost" title="Switch theme">🪐 space</button>
     </div>
   </header>
 
@@ -138,5 +342,25 @@ https://youtu.be/..."></textarea>
   <div id="toast" class="toast" role="status"></div>
 
   <script type="module" src="src/ui.js"></script>
+  <script>
+    (function () {
+      var btn = document.getElementById('btn-theme');
+      var html = document.documentElement;
+      var key = 'udj-theme';
+      // Space party is the default scene; persist an explicit "club" opt-out.
+      var theme = localStorage.getItem(key) === 'club' ? 'club' : 'space';
+      html.setAttribute('data-theme', theme);
+      function label() {
+        btn.textContent = theme === 'space' ? '🏠 club' : '🪐 space';
+      }
+      label();
+      btn.addEventListener('click', function () {
+        theme = theme === 'space' ? 'club' : 'space';
+        html.setAttribute('data-theme', theme);
+        localStorage.setItem(key, theme);
+        label();
+      });
+    })();
+  </script>
 </body>
 </html>
