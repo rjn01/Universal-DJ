@@ -1,0 +1,25 @@
+{
+  "name": "universal-dj",
+  "version": "2.0.0",
+  "description": "Paste a playlist, get a DJ set: key-aware ordering, techno engine underneath, rendered in your browser. Share a set as a link.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node --test tests/",
+    "typecheck": "for f in src/*.js; do node --check \"$f\" || exit 1; done"
+  },
+  "keywords": [
+    "dj",
+    "techno",
+    "web-audio",
+    "camelot",
+    "music",
+    "playlist",
+    "browser"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

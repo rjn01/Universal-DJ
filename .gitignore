@@ -1,0 +1,37 @@
+# dependencies
+node_modules/
+
+# secrets — never commit these (the app reads its Jamendo client id from
+# localStorage, so it should never need a .env in the first place)
+.env
+.env.*
+*.local
+secrets.*
+*.key
+*.pem
+*.p12
+
+# rendered mixes and local audio
+# A WAV export contains the original tracks, which are not ours to publish.
+# (Use `git add -f some.wav` if you ever add an original audio asset.)
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.opus
+
+# logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# test output
+coverage/
+.nyc_output/

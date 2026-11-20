@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Paste a playlist. Universal DJ compiles it into a set and layers a techno engine underneath. Runs entirely in your browser." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◢</text></svg>" />
+  <title>Universal DJ — playlist in, techno out</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">◢◤</span>
+      <div class="brand-text">
+        <h1>UNIVERSAL<span>DJ</span></h1>
+        <p>playlist in · techno out</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="status" class="pill">booting</span>
+      <button id="btn-share" class="btn tiny ghost" disabled title="Copy a link to this set recipe">↗ share set</button>
+      <a id="link-github" class="btn tiny ghost" href="https://github.com/rjn01/Universal-DJ" target="_blank" rel="noopener">github</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================= BOOTH ============================= -->
+    <section class="booth panel" id="booth">
+      <div class="booth-glow" aria-hidden="true"></div>
+
+      <div class="deck-row">
+        <div class="now">
+          <div class="now-label"><span class="dot" id="live-dot"></span> now playing</div>
+          <h2 id="np-title">nothing loaded</h2>
+          <p id="np-artist">paste a playlist below and hit mix it</p>
+        </div>
+        <div class="meters">
+          <div class="meter"><b id="m-bpm">--</b><span>bpm</span></div>
+          <div class="meter"><b id="m-key">--</b><span>key</span></div>
+          <div class="meter"><b id="m-camelot">--</b><span>camelot</span></div>
+          <div class="meter"><b id="m-energy">--</b><span>energy</span></div>
+        </div>
+      </div>
+
+      <div class="wave-wrap">
+        <canvas id="mix-wave" width="1400" height="190"></canvas>
+        <div class="wave-cursor" id="wave-cursor"></div>
+        <div class="wave-empty" id="wave-empty">no set rendered yet</div>
+      </div>
+
+      <div class="transport">
+        <button id="btn-play" class="btn play" disabled aria-label="Play"><span>▶</span></button>
+        <button id="btn-stop" class="btn icon" disabled aria-label="Stop">■</button>
+        <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1" disabled aria-label="Seek" />
+        <div class="clock"><b id="t-now">0:00</b><span class="dim">/</span><span id="t-total">0:00</span></div>
+        <button id="btn-wav" class="btn ghost" disabled>⬇ wav</button>
+      </div>
+    </section>
+
+    <div class="grid">
+      <!-- ============================= CRATE ============================ -->
+      <section class="panel crate">
+        <header class="panel-head">
+          <h3>crate</h3>
+          <span id="crate-count" class="sub">empty</span>
+        </header>
+
+        <textarea id="playlist-input" rows="7" spellcheck="false" placeholder="Paste a tracklist — one per line
+
+Daft Punk - One More Time
+Charlotte de Witte - Doppler
+https://open.spotify.com/track/...
+https://youtu.be/..."></textarea>
+
+        <div class="row">
+          <button id="btn-add" class="btn">+ add</button>
+          <button id="btn-demo" class="btn ghost">demo</button>
+          <button id="btn-clear" class="btn ghost">clear</button>
+        </div>
+        <p id="parse-hint" class="hint"></p>
+
+        <div class="drop-zone" id="drop-zone">
+          <input id="file-input" type="file" accept="audio/*" multiple hidden />
+          <div class="dz-text">
+            <b>drop your own tracks</b>
+            <span>full-length files beat 30-second previews — <span id="lib-count">none yet</span></span>
+          </div>
+          <button id="btn-files" class="btn ghost tiny">browse</button>
+        </div>
+
+        <ul id="crate-list" class="crate-list"></ul>
+
+        <div class="knobs">
+          <label>bpm <input id="opt-bpm" type="number" min="60" max="200" step="1" placeholder="auto" /></label>
+          <label>arc <select id="opt-shape"></select></label>
+          <label>kit <select id="opt-kit"></select></label>
+        </div>
+
+        <button id="btn-mix" class="btn mix" disabled>◈ mix it</button>
+        <p class="fineprint">rendered in your browser · nothing uploaded</p>
+      </section>
+
+      <!-- ============================== PLAN ============================ -->
+      <section class="panel plan">
+        <header class="panel-head">
+          <h3>set plan</h3>
+          <span id="plan-sub" class="sub">—</span>
+        </header>
+        <canvas id="arc-canvas" width="680" height="210"></canvas>
+        <ol id="plan-list" class="plan-list">
+          <li class="empty">Compile a set to see the journey.</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>UNIVERSALDJ</span> · a set is a recipe, not a file · built with the Web Audio API ·
+    <span class="dim">no server, no upload, no bill</span>
+  </footer>
+
+  <!-- ============================= OVERLAY ============================== -->
+  <div id="overlay" class="overlay hidden" role="dialog" aria-live="polite">
+    <div class="overlay-card">
+      <p class="overlay-kicker" id="ov-kicker">producing set</p>
+      <h4 id="ov-title">reading the crate…</h4>
+      <div class="bar"><i id="ov-bar"></i></div>
+      <ul id="ov-log" class="ov-log"></ul>
+      <button id="ov-close" class="btn ghost hidden">close</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="module" src="src/ui.js"></script>
+</body>
+</html>
