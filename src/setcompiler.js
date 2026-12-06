@@ -10,6 +10,18 @@
 
 import { camelotDistance, harmonicScore, transposeCamelot } from './camelot.js';
 import { buildArc } from './recipe.js';
+import { getRig, styleTempo, getStyle } from './config.js';
+
+// How long each track plays. 'quick' is the original 30-second-preview set;
+// 'club' gives every song ~2 minutes like a real DJ; 'full' plays each song
+// from (almost) the top to (almost) the end — a continuous, beat-matched album.
+export const LENGTHS = {
+  quick: { label: 'Quick', desc: '~30 s per track' },
+  club: { label: 'Club', desc: '~2 min per track' },
+  full: { label: 'Full songs', desc: 'whole tracks, mixed' },
+};
+export const LENGTH_NAMES = Object.keys(LENGTHS);
+export const MAX_TRACK_BARS = 320;
 
 export const TRANSITIONS = {
   blend: { bars: 16, label: 'Long blend', glyph: '⇄' },
@@ -61,7 +73,12 @@ export function warpPlan(sourceBpm, targetBpm) {
   }
   const effective = sourceBpm * best;
   const warp = targetBpm / effective;
-  const playbackRate = best * warp;
+  // Octave ratios (half/double time) lock to the grid WITHOUT changing speed:
+  // an 87 BPM song already sits on a 174 BPM kick, every other beat. Playing
+  // it at 2x would just make it an octave-up chipmunk. 3:2 ratios do not lock
+  // on their own, so those still play at the matched speed.
+  const octave = best === 0.5 || best === 2;
+  const playbackRate = octave ? warp : best * warp;
   // Only a *full* semitone changes the effective key enough to matter for
   // harmonic mixing; sub-semitone drift is what every DJ's pitch fader does.
   const semis = 12 * Math.log2(playbackRate);
@@ -185,7 +202,35 @@ function localCost(order, i, targetBpm) {
  * Compile                                                             *
  * ------------------------------------------------------------------ */
 
-function pickBars(arcValue, index, total) {
+export function pickBars(arcValue, index, total, mode = 'quick', track = null, barSec = 0) {
+  if (mode === 'quick' || !track) return quickBars(arcValue, index, total);
+  const available = availableSeconds(track);
+  const maxBars = barSec > 0 && available > 0 ? Math.floor(available / barSec) : MAX_TRACK_BARS;
+  let want;
+  if (mode === 'full') {
+    want = maxBars;
+  } else {
+    // ~2 minutes of each song once the blends are taken out
+    want = 64;
+    if (index === 0 || index === total - 1) want = 48;
+    else if (arcValue >= 0.85) want = 80;
+    else if (arcValue < 0.3) want = 48;
+  }
+  let bars = Math.min(want, maxBars, MAX_TRACK_BARS);
+  if (bars >= 8) bars -= bars % 4;  // land transitions on a phrase
+  return Math.max(4, bars);
+}
+
+// Seconds of the source we can actually play from the in-point, at set tempo.
+export function availableSeconds(track) {
+  const duration = Number(track.duration) || 30;
+  const inSec = Number(track.inSec) || 0;
+  const rate = (track.warpPlan && track.warpPlan.playbackRate) || track.warp || 1;
+  // keep a breath of tail so the last bar never reads past the file
+  return Math.max(0, (duration - inSec - 0.5) / Math.max(0.25, rate));
+}
+
+function quickBars(arcValue, index, total) {
   if (total <= 1) return 16;
   if (index === 0) return 12;
   if (index === total - 1) return 12;
@@ -196,22 +241,39 @@ function pickBars(arcValue, index, total) {
 
 // Where to drop into a track. Previews are short so we start early; long files
 // get skipped past the intro, which is what a DJ actually does.
-export function pickInSec(track) {
+export function pickInSec(track, mode = 'quick') {
   const duration = Number(track.duration) || 30;
   if (duration <= 45) return Math.min(1.5, duration * 0.08);
+  if (mode === 'full') return Math.min(2, duration * 0.01);
+  if (mode === 'club') return Math.min(duration * 0.12, Math.max(0, duration - 150));
   return Math.min(duration * 0.22, duration - 40);
 }
 
+// Geometric median of the crate, no clamping (genres decide the pocket).
+export function medianTempo(tracks) {
+  const folded = tracks.map((t) => foldTempo(Number(t.bpm))).filter((v) => v > 0);
+  if (!folded.length) return 0;
+  const logs = folded.map((v) => Math.log2(v)).sort((a, b) => a - b);
+  const n = logs.length;
+  const mid = n % 2 ? logs[(n - 1) / 2] : (logs[n / 2 - 1] + logs[n / 2]) / 2;
+  return Math.pow(2, mid);
+}
+
 export function compileSet(tracks, {
-  bpm, shape = 'peak', style = 'techno', kit = 'warehouse', name = 'Untitled set', arc,
+  bpm, shape = 'peak', style = 'techno', kit, name = 'Untitled set', arc, length = 'quick',
 } = {}) {
+  const mode = LENGTHS[length] ? length : 'quick';
+  const rig = getRig(style);
+  kit = kit || rig.kit;
   const list = (tracks || []).filter(Boolean);
   if (!list.length) {
-    return { name, bpm: bpm || 140, style, kit, shape, arc: [], tracks: [], warnings: ['empty playlist'] };
+    return { name, bpm: bpm || 140, style, kit, shape, length: mode, groove: rig.groove, arc: [], tracks: [], warnings: ['empty playlist'] };
   }
 
   // set tempo: user choice, else the geometric median folded into club range
-  const targetBpm = Math.round(bpm || targetTempo(list) || 140);
+  const autoBpm = style === 'techno' ? (targetTempo(list) || 140) : styleTempo(style, medianTempo(list));
+  const targetBpm = Math.round(bpm || autoBpm || 140);
+  const barSecs = barSeconds(targetBpm);
 
   // effective key after the pitch shift caused by warping
   const prepared = list.map((t) => {
@@ -227,11 +289,12 @@ export function compileSet(tracks, {
   const sequence = ordered.map((t, index) => ({
     ...t,
     index,
-    bars: pickBars(curve[index], index, ordered.length),
+    bars: pickBars(curve[index], index, ordered.length, mode,
+      { ...t, inSec: t.inSec != null ? t.inSec : pickInSec(t, mode) }, barSecs),
     warp: t.warpPlan.playbackRate,
     warpRatio: t.warpPlan.ratio,
     pitch: t.warpPlan.pitch,
-    inSec: t.inSec != null ? t.inSec : pickInSec(t),
+    inSec: t.inSec != null ? t.inSec : pickInSec(t, mode),
     out: null,
     level: curve[index],
   }));
@@ -251,7 +314,10 @@ export function compileSet(tracks, {
   });
 
   const warnings = [];
-  if (targetBpm < 125 || targetBpm > 155) warnings.push(`set tempo ${targetBpm} BPM is outside the usual techno pocket`);
+  const [lo, hi] = style === 'techno' ? [125, 155] : rig.range;
+  if (targetBpm < lo - 3 || targetBpm > hi + 3) {
+    warnings.push(`set tempo ${targetBpm} BPM is outside the usual ${getStyle(style).label.toLowerCase()} pocket`);
+  }
   const shaky = sequence.filter((t) => t.bpm && Math.abs(t.warp - 1) > 0.12);
   if (shaky.length) {
     warnings.push(
@@ -265,9 +331,11 @@ export function compileSet(tracks, {
     style,
     kit,
     shape,
+    length: mode,
+    groove: rig.groove,
     arc: curve,
     tracks: sequence,
-    seconds: Math.round(Math.min(seconds, 600)),
+    seconds: Math.round(seconds),
     warnings,
   };
 }
@@ -300,5 +368,5 @@ export function explainTrack(track, prev) {
 export default {
   TRANSITIONS, warpPlan, transitionCost, pickTransition, overlapBars, barSeconds,
   orderTracks, polishOrder, compileSet, planSummary, explainTrack, pickInSec,
-  foldTempo, targetTempo,
+  foldTempo, targetTempo, medianTempo, pickBars, availableSeconds, LENGTHS, LENGTH_NAMES,
 };

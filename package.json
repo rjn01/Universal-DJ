@@ -1,12 +1,12 @@
 {
   "name": "universal-dj",
-  "version": "2.0.0",
-  "description": "Paste a playlist, get a DJ set: key-aware ordering, techno engine underneath, rendered in your browser. Share a set as a link.",
+  "version": "3.0.0",
+  "description": "Any song, any genre, full length: paste a playlist or tap a genre and get a beat-matched DJ set (techno, metal, house, dubstep, DnB\u2026) rendered in your browser.",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "npx serve .",
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.js",
     "typecheck": "for f in src/*.js; do node --check \"$f\" || exit 1; done"
   },
   "keywords": [
@@ -16,7 +16,12 @@
     "camelot",
     "music",
     "playlist",
-    "browser"
+    "browser",
+    "audius",
+    "metal",
+    "dubstep",
+    "drum-and-bass",
+    "pwa"
   ],
   "license": "MIT",
   "engines": {

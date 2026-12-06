@@ -11,6 +11,11 @@ import { KITS, KIT_NAMES } from './techno.js';
 import { TRANSITIONS } from './setcompiler.js';
 import { camelotNote } from './camelot.js';
 import { installDebug } from './debug.js';
+import { LiveSet } from './liveset.js';
+import { STYLES, getRig } from './config.js';
+import { LENGTHS, LENGTH_NAMES } from './setcompiler.js';
+import { instantCrate } from './audius.js';
+import { isShortcutTarget } from './keys.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -23,9 +28,43 @@ Boys Noize - Overthrow
 Reinier Zonneveld - Move Your Body
 I Hate Models - Daydream`.trim();
 
+// The genre wall. Order = what people tap first.
+const GENRES = [
+  { id: 'techno', icon: '◢', color: '#22e0ff' },
+  { id: 'hardtechno', icon: '⚡', color: '#ff2d78' },
+  { id: 'house', icon: '⌂', color: '#ffb020' },
+  { id: 'metal', icon: '🤘', color: '#ff4d5e' },
+  { id: 'rock', icon: '🎸', color: '#ff8a3d' },
+  { id: 'dubstep', icon: '◉', color: '#a855f7' },
+  { id: 'dnb', icon: '≋', color: '#3ddc97' },
+  { id: 'electro', icon: '⌁', color: '#c8ff3d' },
+  { id: 'ambient', icon: '☾', color: '#7aa2ff' },
+];
+
+const PREFS_KEY = 'udj:prefs';
+function loadPrefs() {
+  try { return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch { return {}; }
+}
+function savePrefs() {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({
+      style: state.style, length: state.length, flip: state.flip, full: els.optFull.checked,
+    }));
+  } catch { /* private mode: fine */ }
+}
+
 const state = {
   ctx: null,
   player: null,
+  offlinePlayer: null,
+  engine: 'offline',
+  hasSet: false,
+  style: 'techno',
+  length: 'club',
+  flip: 0.7,
+  recorder: null,
+  recDest: null,
+  installPrompt: null,
   producer: null,
   entries: [],
   results: [],
@@ -60,6 +99,22 @@ const els = {
   tNow: $('#t-now'),
   tTotal: $('#t-total'),
   wav: $('#btn-wav'),
+  rec: $('#btn-rec'),
+  install: $('#btn-install'),
+  genres: $('#genre-chips'),
+  genreDesc: $('#genre-desc'),
+  lengthSeg: $('#opt-length'),
+  flip: $('#opt-flip'),
+  flipVal: $('#flip-val'),
+  instant: $('#btn-instant'),
+  instantGenre: $('#instant-genre'),
+  optFull: $('#opt-full'),
+  app: $('#app'),
+  studio: $('#studio'),
+  workspace: $('#workspace'),
+  side: $('#side'),
+  cratePanel: $('#crate-panel'),
+  planPanel: $('#plan-panel'),
   share: $('#btn-share'),
   input: $('#playlist-input'),
   add: $('#btn-add'),
@@ -134,8 +189,9 @@ function ensureAudio() {
   }
   const ctx = new AC();
   state.ctx = ctx;
-  state.player = new SetPlayer(ctx);
-  state.player.onended = () => setPlaying(false);
+  state.offlinePlayer = new SetPlayer(ctx);
+  state.offlinePlayer.onended = () => setPlaying(false);
+  state.player = state.offlinePlayer;
   state.producer = new SetProducer(ctx);
   setStatus('ready', 'on');
   return ctx;
@@ -235,7 +291,8 @@ function addLibraryFiles(fileList) {
 const STATE_LABEL = {
   pending: ['waiting', ''],
   busy: ['…', 'busy'],
-  ok: ['matched', 'ok'],
+  full: ['full', 'ok'],
+  ok: ['preview', 'pv'],
   loose: ['loose', 'loose'],
   gen: ['generated', 'gen'],
   err: ['failed', 'err'],
@@ -249,6 +306,7 @@ function renderCrate() {
     ? `${state.library.length} file${state.library.length === 1 ? '' : 's'} loaded`
     : 'none yet';
 
+  updateHeroActions();
   if (!n) {
     els.crate.innerHTML = '<li class="empty">Paste a tracklist above, or hit demo to load one.</li>';
     return;
@@ -263,7 +321,8 @@ function renderCrate() {
     if (r.bpm) subParts.push(`${Math.round(r.bpm)} bpm`);
     if (r.camelot) subParts.push(r.camelot);
     if (!subParts.length) {
-      subParts.push(e.kind === 'ref' ? `${e.provider} link` : e.kind === 'local' ? 'full file' : 'search');
+      subParts.push(e.kind === 'ref' ? `${e.provider} link` : e.kind === 'local' ? 'full file'
+        : e.kind === 'track' ? `${e.track.genre || 'audius'} · ${fmtTime(e.track.duration)}` : 'search');
     }
     return `
       <li class="crate-item">
@@ -273,7 +332,7 @@ function renderCrate() {
           <span class="ci-sub">${esc(subParts.join(' · '))}</span>
         </div>
         <span class="ci-state ${cls}">${label}</span>
-        <button class="ci-remove" data-i="${i}" title="Remove" aria-label="Remove">&times;</button>
+        <button class="ci-remove" data-i="${i}" title="Remove ${esc(title)}" aria-label="Remove ${esc(title)}">&times;</button>
       </li>`;
   }).join('');
 }
@@ -282,17 +341,66 @@ function renderCrate() {
  * mix flow                                                            *
  * ------------------------------------------------------------------ */
 
+let overlayReturnFocus = null;
+
 function showOverlay(title) {
   els.ovKicker.textContent = 'producing set';
   els.ovTitle.textContent = title || 'reading the crate…';
   els.ovBar.style.width = '0%';
   els.ovLog.innerHTML = '';
-  els.ovClose.classList.add('hidden');
+  // while producing, the one button cancels; after a failure it closes
+  els.ovClose.textContent = 'cancel';
+  els.ovClose.classList.remove('hidden');
+  if (!overlayReturnFocus) overlayReturnFocus = document.activeElement;
   els.overlay.classList.remove('hidden');
+  els.ovClose.focus({ preventScroll: true });
 }
 
 function hideOverlay() {
+  if (els.overlay.classList.contains('hidden')) return;
   els.overlay.classList.add('hidden');
+  const back = overlayReturnFocus;
+  overlayReturnFocus = null;
+  if (!back || !document.contains(back) || typeof back.focus !== 'function') return;
+  // the trigger (Mix it) is re-enabled right after the dialog closes; wait a tick
+  setTimeout(() => back.focus({ preventScroll: true }), 0);
+}
+
+function overlayOpen() {
+  return !els.overlay.classList.contains('hidden');
+}
+
+// The overlay is modal: Tab stays inside it, Esc cancels or closes.
+function trapOverlayKeys(e) {
+  if (!overlayOpen()) return false;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    els.ovClose.click();
+    return true;
+  }
+  if (e.key === 'Tab') {
+    const focusables = [...els.overlay.querySelectorAll('button:not(.hidden), [href], [tabindex]:not([tabindex="-1"])')]
+      .filter((el) => !el.disabled);
+    if (!focusables.length) { e.preventDefault(); return true; }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!els.overlay.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    return true;
+  }
+  return false;
+}
+
+class BuildCancelled extends Error {
+  constructor() { super('cancelled'); this.name = 'BuildCancelled'; }
+}
+
+function cancelBuild() {
+  if (!state.busy) { hideOverlay(); return; }
+  state.cancelRequested = true;
+  els.ovClose.disabled = true;
+  els.ovTitle.textContent = 'cancelling…';
 }
 
 function logLine(text, bad = false) {
@@ -319,20 +427,23 @@ function onBuildProgress(ev) {
   } else if (ev.phase === 'analyse') {
     const frac = (ev.index + 1) / Math.max(1, ev.total);
     setProgress(0.3 + frac * 0.34, `analysing ${ev.title}`);
-    const kind = ev.fidelity === 'synth' ? 'gen' : ev.match < 0.3 ? 'loose' : 'ok';
+    const kind = ev.fidelity === 'synth' ? 'gen' : ev.fidelity === 'full' ? 'full' : ev.match < 0.3 ? 'loose' : 'ok';
     state.results[ev.index] = {
       ...(state.results[ev.index] || {}),
       state: kind,
       title: ev.title,
     };
-    logLine(`${kind === 'gen' ? 'generated' : kind === 'loose' ? 'loose match' : 'matched'} · ${ev.title}`);
+    logLine(`${kind === 'gen' ? 'generated' : kind === 'full' ? 'FULL LENGTH' : kind === 'loose' ? 'loose preview' : '30s preview'} · ${ev.title}`);
     renderCrate();
   } else if (ev.phase === 'compile') {
     setProgress(0.68, 'choosing the order…');
     logLine('ordering the crate · keys · energy arc');
+  } else if (ev.phase === 'warn') {
+    logLine(`could not load ${ev.title} (${ev.message}) — generating instead`, true);
   } else if (ev.phase === 'render') {
-    setProgress(0.72 + (ev.progress || 0) * 0.26, 'rendering the mix…');
-    if (ev.progress === 0) logLine('laying the techno bed under the set');
+    const live = state.length !== 'quick';
+    setProgress(0.72 + (ev.progress || 0) * 0.26, live ? 'wiring the live decks…' : 'rendering the mix…');
+    if (ev.progress === 0 || (live && ev.progress === 0.5)) logLine(`building the ${STYLES[state.style].label.toLowerCase()} rig under the set`);
   }
 }
 
@@ -343,29 +454,59 @@ async function mixIt() {
   els.mix.disabled = true;
   els.add.disabled = true;
   setStatus('producing', 'busy');
+  state.cancelRequested = false;
   showOverlay('reading the crate…');
+
+  // the producer reports progress between every step; that is where a
+  // cancel lands, so no half-built set ever replaces the one playing
+  const progress = (ev) => {
+    if (state.cancelRequested) throw new BuildCancelled();
+    onBuildProgress(ev);
+  };
 
   try {
     const bpmValue = Number(els.optBpm.value);
     const result = await state.producer.build(state.entries, {
       bpm: Number.isFinite(bpmValue) && bpmValue >= 60 && bpmValue <= 200 ? bpmValue : undefined,
       shape: els.optShape.value,
-      kit: els.optKit.value,
+      kit: els.optKit.value || undefined,
+      style: state.style,
+      length: state.length,
+      flip: state.flip,
+      fullSources: els.optFull.checked,
       library: state.library,
-      onProgress: onBuildProgress,
+      onProgress: progress,
     });
+    if (state.cancelRequested) throw new BuildCancelled();
+
+    stopRecording();
+    if (state.player) state.player.stop();
+    if (state.player && state.player !== state.offlinePlayer && state.player.dispose) state.player.dispose();
 
     state.plan = result.plan;
     state.recipe = result.recipe;
-    state.mix = result.mix;
+    state.engine = result.engine;
+    state.mix = result.mix || null;
     state.timeline = result.timeline || buildTimeline(result.plan);
-    state.peaks = mixPeaks(result.mix, 1400);
+    state.peaks = result.mix ? mixPeaks(result.mix, 1400) : result.peaks;
     state.currentIdx = -1;
+    state.hasSet = true;
+    placeSections('set');
+
+    if (result.engine === 'live') {
+      const live = new LiveSet(state.ctx, result.live);
+      live.onended = () => setPlaying(false);
+      live.onerror = (err, item) => toast(`could not stream ${item.track.title} — skipping`);
+      state.player = live;
+    } else {
+      state.player = state.offlinePlayer;
+      state.player.load(result.mix);
+    }
 
     // reflect the real analysis back into the crate
     (result.analysed || []).forEach((a, i) => {
       state.results[i] = {
-        state: a.fidelity === 'synth' ? 'gen' : (a.match ?? 0) < 0.3 ? 'loose' : 'ok',
+        state: a.fidelity === 'synth' ? 'gen' : a.fidelity === 'full' ? 'full' : (a.match ?? 0) < 0.3 ? 'loose' : 'ok',
         title: a.track.title,
         artist: a.track.artist,
         bpm: a.analysis.bpm,
@@ -376,14 +517,14 @@ async function mixIt() {
     renderCrate();
     renderPlan(result.plan);
     renderArc(result.plan);
-    state.player.load(result.mix);
     enableTransport(true);
     els.share.disabled = false;
     setStatus('set ready', 'on');
     setProgress(1, 'set ready');
-    logLine(`done · ${result.plan.tracks.length} tracks · ${fmtTime(result.mix.duration)}`);
+    const full = (result.analysed || []).filter((a) => a.fidelity === 'full').length;
+    logLine(`done · ${result.plan.tracks.length} tracks · ${fmtTime(state.player.duration)}`);
     hideOverlay();
-    toast('set rendered — press play');
+    toast(`${fmtTime(state.player.duration)} ${STYLES[state.style].label} set · ${full}/${result.plan.tracks.length} full-length`);
 
     updateHeaderAt(0);
     state.player.play(0);
@@ -391,13 +532,25 @@ async function mixIt() {
     els.waveWrap.classList.add('live');
     els.waveEmpty.style.display = 'none';
   } catch (err) {
-    console.error(err);
-    setStatus('failed', 'err');
-    els.ovKicker.textContent = 'could not produce the set';
-    els.ovTitle.textContent = (err && err.message) || String(err);
-    els.ovClose.classList.remove('hidden');
-    logLine((err && err.message) || String(err), true);
+    if (err instanceof BuildCancelled) {
+      state.results = state.results.map((r) => (r && r.state === 'busy' ? { ...r, state: 'pending' } : r));
+      renderCrate();
+      setStatus(state.hasSet ? 'set ready' : 'idle', state.hasSet ? 'on' : '');
+      hideOverlay();
+      toast(state.hasSet ? 'cancelled — the current set keeps playing' : 'cancelled');
+    } else {
+      console.error(err);
+      setStatus('failed', 'err');
+      els.ovKicker.textContent = 'could not produce the set';
+      els.ovTitle.textContent = (err && err.message) || String(err);
+      els.ovClose.textContent = 'close';
+      els.ovClose.classList.remove('hidden');
+      els.ovClose.focus({ preventScroll: true });
+      logLine((err && err.message) || String(err), true);
+    }
   } finally {
+    state.cancelRequested = false;
+    els.ovClose.disabled = false;
     state.busy = false;
     els.mix.disabled = state.entries.length === 0;
     els.add.disabled = false;
@@ -417,7 +570,8 @@ function renderPlan(plan) {
     return;
   }
   const mins = Math.round(((plan.seconds || 0) / 60) * 10) / 10 || Math.round((plan.tracks.length * 0.5) * 10) / 10;
-  els.planSub.textContent = `${plan.bpm || '?'} bpm · ${tracks.length} tracks · ~${mins} min`;
+  const genre = STYLES[plan.style] ? STYLES[plan.style].label.toLowerCase() : 'techno';
+  els.planSub.textContent = `${genre} · ${plan.bpm || '?'} bpm · ${tracks.length} tracks · ~${mins} min`;
 
   const warnHtml = (plan.warnings || []).map((w) => `<li class="plan-warn">${esc(w)}</li>`).join('');
 
@@ -428,6 +582,10 @@ function renderPlan(plan) {
     const eff = t.effectiveCamelot || t.camelot;
     const out = t.out;
     const meta = [];
+    if (t.fidelity === 'full') meta.push({ text: 'full', cls: 'full' });
+    else if (t.fidelity === 'preview') meta.push({ text: '30s preview', cls: 'pv' });
+    else if (t.fidelity === 'synth') meta.push({ text: 'generated', cls: 'gen' });
+    if (t.bars && plan.bpm) meta.push({ text: fmtTime(t.bars * (240 / plan.bpm)) });
     if (t.bpm) meta.push({ text: `${Math.round(t.bpm)} bpm` });
     if (t.camelot) {
       const label = `${t.camelot}${eff && eff !== t.camelot ? `→${eff}` : ''}`;
@@ -453,6 +611,7 @@ function renderPlan(plan) {
           <span class="pi-num">${String(i + 1).padStart(2, '0')}</span>
           <span class="pi-title">${esc(t.title || 'Untitled')}</span>
           <span class="pi-artist">${esc(t.artist || '')}</span>
+          ${safeLink(t.link) ? `<a class="credit" href="${esc(t.link)}" target="_blank" rel="noopener" title="Support the artist">on Audius ↗</a>` : ''}
         </div>
         <div class="pi-meta">${meta.map((m) => `<span${m.cls ? ` class="${m.cls}"` : ''}>${esc(m.text)}</span>`).join('')}</div>
         ${trans}
@@ -467,8 +626,9 @@ function drawArc(plan) {
   const H = canvas.height;
   ctx.clearRect(0, 0, W, H);
 
-  const padX = 28;
-  const padY = 30;
+  // drawn at 960×300 and scaled by CSS: sizes are in canvas pixels
+  const padX = 40;
+  const padY = 40;
   const w = W - padX * 2;
   const h = H - padY * 2;
 
@@ -485,6 +645,7 @@ function drawArc(plan) {
 
   const tracks = plan.tracks || [];
   let arc = Array.isArray(plan.arc) && plan.arc.length ? plan.arc : tracks.map((t) => t.level ?? t.energy ?? 0.5);
+  els.planPanel.classList.toggle('has-arc', arc.length > 0);
   if (!arc.length) return;
   if (arc.length === 1) arc = [arc[0], arc[0]];
 
@@ -518,7 +679,7 @@ function drawArc(plan) {
     ctx.quadraticCurveTo(mx, cur[1], cur[0], cur[1]);
   }
   ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.8;
   ctx.shadowColor = 'rgba(34,224,255,.9)';
   ctx.shadowBlur = 12;
   ctx.stroke();
@@ -528,7 +689,7 @@ function drawArc(plan) {
   pts.forEach((p, i) => {
     const active = i === state.currentIdx;
     ctx.beginPath();
-    ctx.arc(p[0], p[1], active ? 6 : 3.5, 0, Math.PI * 2);
+    ctx.arc(p[0], p[1], active ? 8 : 5, 0, Math.PI * 2);
     ctx.fillStyle = active ? '#22e0ff' : 'rgba(255,255,255,.85)';
     if (active) {
       ctx.shadowColor = '#22e0ff';
@@ -539,13 +700,13 @@ function drawArc(plan) {
   });
 
   // labels
-  ctx.font = '10px ui-monospace, Menlo, monospace';
+  ctx.font = '14px ui-monospace, Menlo, monospace';
   ctx.fillStyle = 'rgba(139,137,161,.9)';
-  ctx.fillText('WARM UP', padX, H - 9);
+  ctx.fillText('WARM UP', padX, H - 12);
   ctx.textAlign = 'right';
-  ctx.fillText('RELEASE', padX + w, H - 9);
+  ctx.fillText('RELEASE', padX + w, H - 12);
   ctx.textAlign = 'center';
-  ctx.fillText('ENERGY ARC', padX + w / 2, H - 9);
+  ctx.fillText('ENERGY ARC', padX + w / 2, H - 12);
   ctx.textAlign = 'left';
 }
 
@@ -561,7 +722,9 @@ function enableTransport(on) {
   els.play.disabled = !on;
   els.stop.disabled = !on;
   els.seek.disabled = !on;
-  els.wav.disabled = !on;
+  els.wav.disabled = !on || state.engine !== 'offline';
+  els.wav.title = state.engine === 'offline' ? 'Download the rendered set as WAV' : 'Long sets stream live — use ● rec to capture them';
+  els.rec.disabled = !on || typeof MediaRecorder === 'undefined';
   if (on) {
     const dur = state.player.duration;
     els.tTotal.textContent = fmtTime(dur);
@@ -586,6 +749,7 @@ function updateHeader(track) {
   els.key.textContent = note || '--';
   els.camelot.textContent = eff || '--';
   els.energy.textContent = `${Math.round(level * 100)}%`;
+  updateMediaSession(track);
 }
 
 function updateHeaderAt(time) {
@@ -607,7 +771,7 @@ function updateHeaderAt(time) {
 }
 
 function updateClock() {
-  if (!state.mix) return;
+  if (!state.hasSet) return;
   const dur = state.player.duration;
   const t = Math.min(dur, state.player.time);
   els.tNow.textContent = fmtTime(t);
@@ -640,9 +804,9 @@ function drawWave() {
     ctx.stroke();
   }
 
-  if (!state.peaks || !state.mix) return;
+  if (!state.peaks || !state.hasSet) return;
 
-  const duration = state.player ? state.player.duration : state.mix.duration;
+  const duration = state.player ? state.player.duration : 0;
   const playhead = state.player ? state.player.time / (duration || 1) : 0;
   const bars = state.peaks.length;
   const barW = W / bars;
@@ -678,6 +842,19 @@ function drawWave() {
   }
 }
 
+// Bass level -> a 0..1 PULSE that jumps on kicks and falls between them.
+// Raw low-band level sits near 1 for any bass-heavy track, so the scene would
+// glow flat-out; measuring it against its own running average makes it breathe.
+const pulseState = { avg: 0, value: 0 };
+export function nextPulse(ps, level) {
+  ps.avg = ps.avg * 0.94 + level * 0.06;
+  const hit = Math.max(0, Math.min(1, (level - ps.avg * 0.97) * 9));
+  ps.value = Math.max(hit, ps.value * 0.82);   // fast attack, ~150 ms release
+  return ps.value;
+}
+function beatPulse(level) { return nextPulse(pulseState, level); }
+function decayPulse() { pulseState.value *= 0.82; return pulseState.value; }
+
 let rafId = 0;
 let lastDraw = 0;
 function loop(ts) {
@@ -685,12 +862,12 @@ function loop(ts) {
   if (ts - lastDraw < 33) return; // ~30fps is plenty for the booth
   lastDraw = ts;
 
-  if (state.mix) {
+  if (state.hasSet) {
     updateClock();
     drawWave();
     if (state.player) {
-      const bass = state.player.playing ? state.player.bass() : 0;
-      document.documentElement.style.setProperty('--pulse', bass.toFixed(3));
+      const pulse = state.player.playing ? beatPulse(state.player.bass()) : decayPulse();
+      document.documentElement.style.setProperty('--pulse', pulse.toFixed(3));
     }
   } else if (state.player && state.player.playing) {
     updateClock();
@@ -712,10 +889,211 @@ async function shareSet() {
 }
 
 function exportWav() {
-  if (!state.mix) return;
+  if (!state.hasSet) return;
   const name = `${slug(state.plan?.name || 'universal-dj-set')}.wav`;
   downloadWav(state.mix, name);
   toast(`downloading ${name}`);
+}
+
+/* ------------------------------------------------------------------ *
+ * page phase: what leads depends on whether a set exists              *
+ * ------------------------------------------------------------------ */
+
+// Sections are MOVED, not just restyled, so tab and screen-reader order
+// always match what you see.
+//   empty: studio (hero) → crate | plan
+//   set:   booth → plan (wide, leads) | side [studio, crate]
+function placeSections(phase) {
+  const { app, studio, workspace, side, cratePanel, planPanel, booth } = els;
+  if (phase === 'set') {
+    app.insertBefore(booth, app.firstChild);
+    app.insertBefore(workspace, booth.nextSibling);
+    workspace.append(planPanel, side);
+    side.append(studio, cratePanel);
+  } else {
+    app.insertBefore(studio, app.firstChild);
+    app.insertBefore(booth, studio.nextSibling);
+    app.insertBefore(workspace, booth.nextSibling);
+    workspace.append(cratePanel, planPanel, side);
+  }
+  app.dataset.phase = phase;
+  // the scene sits outside <main>; it reads the phase from <html>
+  document.documentElement.dataset.phase = phase;
+  updateHeroActions();
+}
+
+// One loud action per state. Before anything is in the crate: Instant.
+// With a crate but no set: Mix it. With a set playing: Play — both build
+// buttons step back to secondary.
+function updateHeroActions() {
+  const hasCrate = state.entries.length > 0;
+  const instantLeads = !state.hasSet && !hasCrate;
+  const mixLeads = !state.hasSet && hasCrate;
+  els.instant.classList.toggle('is-quiet', !instantLeads);
+  els.mix.classList.toggle('is-quiet', !mixLeads);
+}
+
+// Radio groups (genre, length) follow the WAI-ARIA pattern: one tab stop,
+// arrow keys move and select, Home/End jump to the ends.
+function wireRadioGroup(container, selector, onPick) {
+  container.addEventListener('keydown', (e) => {
+    const items = [...container.querySelectorAll(selector)];
+    const i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    let next = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % items.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + items.length) % items.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = items.length - 1;
+    else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); items[i].click(); return; }
+    if (next < 0) return;
+    e.preventDefault();
+    items[next].focus();
+    items[next].click();
+  });
+}
+
+function syncRovingTabindex(container, selector) {
+  const items = [...container.querySelectorAll(selector)];
+  const on = items.find((b) => b.getAttribute('aria-checked') === 'true') || items[0];
+  items.forEach((b) => { b.tabIndex = b === on ? 0 : -1; });
+}
+
+function safeLink(url) {
+  return typeof url === 'string' && /^https:\/\/(www\.)?audius\.co\//.test(url);
+}
+
+/* ------------------------------------------------------------------ *
+ * instant set: one tap, a genre, full-length tracks                   *
+ * ------------------------------------------------------------------ */
+
+async function instantSet() {
+  if (state.busy) return;
+  ensureAudio();
+  const label = STYLES[state.style].label;
+  els.instant.disabled = true;
+  setStatus('digging', 'busy');
+  toast(`digging through trending ${label}…`);
+  try {
+    const opts = { count: 8, range: getRig(state.style).range };
+    let tracks = await instantCrate(state.style, opts);
+    if (tracks.length < 2) {
+      // one retry: phones hop networks, Audius nodes hiccup
+      await new Promise((r) => setTimeout(r, 1200));
+      tracks = await instantCrate(state.style, opts);
+    }
+    if (tracks.length < 2) throw new Error(`not enough ${label} tracks right now`);
+    state.entries = tracks.map((track) => ({
+      kind: 'track', track, title: track.title, artist: track.artist, raw: `${track.artist} - ${track.title}`,
+    }));
+    state.results = tracks.map((t) => ({ state: 'full', title: t.title, artist: t.artist }));
+    renderCrate();
+    if (state.length === 'quick') setLength('club', true);
+    await mixIt();
+  } catch (err) {
+    setStatus('idle');
+    toast(`instant set failed — ${(err && err.message) || err}. Check your connection.`);
+  } finally {
+    els.instant.disabled = false;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * recording: capture the live output to a file                        *
+ * ------------------------------------------------------------------ */
+
+function pickRecorderType() {
+  const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+  for (const t of types) {
+    try { if (MediaRecorder.isTypeSupported(t)) return t; } catch { /* ignore */ }
+  }
+  return '';
+}
+
+function toggleRecording() {
+  if (state.recorder) { stopRecording(); return; }
+  if (!state.hasSet || typeof MediaRecorder === 'undefined') return;
+  ensureAudio();
+  if (!state.recDest) state.recDest = state.ctx.createMediaStreamDestination();
+  const type = pickRecorderType();
+  const rec = new MediaRecorder(state.recDest.stream, type ? { mimeType: type } : undefined);
+  const chunks = [];
+  const tap = state.player.gain;
+  tap.connect(state.recDest);
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    try { tap.disconnect(state.recDest); } catch { /* ignore */ }
+    if (!chunks.length) return;
+    const blob = new Blob(chunks, { type: rec.mimeType || type || 'audio/webm' });
+    const ext = /ogg/.test(blob.type) ? 'ogg' : /mp4/.test(blob.type) ? 'm4a' : 'webm';
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug(state.plan?.name || 'universal-dj-set')}-${state.style}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 8000);
+    toast(`saved ${a.download}`);
+  };
+  rec.start(1000);
+  state.recorder = rec;
+  els.rec.classList.add('on');
+  els.rec.textContent = '■ stop rec';
+  if (!state.player.playing) { state.player.play(); setPlaying(true); }
+  toast('recording — press stop rec to save');
+}
+
+function stopRecording() {
+  const rec = state.recorder;
+  if (!rec) return;
+  state.recorder = null;
+  try { rec.stop(); } catch { /* ignore */ }
+  els.rec.classList.remove('on');
+  els.rec.textContent = '● rec';
+}
+
+/* ------------------------------------------------------------------ *
+ * track navigation + lock-screen controls                             *
+ * ------------------------------------------------------------------ */
+
+function jumpTrack(dir) {
+  if (!state.timeline || !state.player) return;
+  const items = state.timeline.items;
+  const t = state.player.time;
+  let idx = 0;
+  for (let i = items.length - 1; i >= 0; i--) if (t >= items[i].start) { idx = i; break; }
+  // "previous" restarts the current track unless we're right at its top
+  if (dir < 0 && t - items[idx].start > 3) dir = 0;
+  const next = Math.max(0, Math.min(items.length - 1, idx + dir));
+  state.player.seek(items[next].start);
+  updateHeaderAt(items[next].start);
+}
+
+function updateMediaSession(track) {
+  if (!('mediaSession' in navigator) || !track) return;
+  try {
+    const artwork = track.cover && /^https:/.test(track.cover)
+      ? [{ src: track.cover, sizes: '480x480', type: 'image/jpeg' }]
+      : [{ src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }];
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title || 'Untitled',
+      artist: track.artist || '',
+      album: `Universal DJ · ${STYLES[state.style].label} set`,
+      artwork,
+    });
+  } catch { /* unsupported */ }
+}
+
+function installMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  const ms = navigator.mediaSession;
+  const safe = (action, fn) => { try { ms.setActionHandler(action, fn); } catch { /* unsupported */ } };
+  safe('play', () => { if (state.hasSet && !state.player.playing) els.play.click(); });
+  safe('pause', () => { if (state.hasSet && state.player.playing) els.play.click(); });
+  safe('nexttrack', () => jumpTrack(1));
+  safe('previoustrack', () => jumpTrack(-1));
+  safe('seekto', (d) => { if (state.hasSet && d && Number.isFinite(d.seekTime)) state.player.seek(d.seekTime); });
 }
 
 /* ------------------------------------------------------------------ *
@@ -726,8 +1104,62 @@ function fillSelects() {
   const shapeLabels = { peak: 'peak time', build: 'slow build', journey: 'journey', steady: 'steady' };
   els.optShape.innerHTML = ARC_NAMES.map((n) => `<option value="${n}">${shapeLabels[n] || n}</option>`).join('');
   els.optShape.value = 'peak';
-  els.optKit.innerHTML = KIT_NAMES.map((n) => `<option value="${n}">${KITS[n].label.toLowerCase()}</option>`).join('');
-  els.optKit.value = 'warehouse';
+  els.optKit.innerHTML = '<option value="">auto (genre)</option>'
+    + KIT_NAMES.map((n) => `<option value="${n}">${KITS[n].label.toLowerCase()}</option>`).join('');
+  els.optKit.value = '';
+
+  els.genres.innerHTML = GENRES.map((g) => {
+    const s = STYLES[g.id];
+    const [lo, hi] = getRig(g.id).range;
+    return `<button class="genre" role="radio" data-genre="${g.id}" style="--g:${g.color}">
+      <span class="g-icon" aria-hidden="true">${g.icon}</span>
+      <span class="g-name">${esc(s.label)}</span>
+      <span class="g-bpm">${lo === hi ? lo : `${lo}–${hi}`} bpm</span>
+    </button>`;
+  }).join('');
+  els.lengthSeg.innerHTML = LENGTH_NAMES.map((n) => `<button role="radio" data-len="${n}">
+      ${esc(LENGTHS[n].label)}<small>${esc(LENGTHS[n].desc)}</small></button>`).join('');
+
+  const prefs = loadPrefs();
+  if (typeof prefs.full === 'boolean') els.optFull.checked = prefs.full;
+  if (Number.isFinite(prefs.flip)) {
+    state.flip = Math.max(0, Math.min(1, prefs.flip));
+    els.flip.value = String(Math.round(state.flip * 100));
+    els.flipVal.textContent = `${els.flip.value}%`;
+  }
+  setGenre(STYLES[prefs.style] ? prefs.style : 'techno', true);
+  setLength(LENGTHS[prefs.length] ? prefs.length : 'club', true);
+}
+
+function setGenre(id, quiet = false) {
+  if (!STYLES[id]) return;
+  state.style = id;
+  const g = GENRES.find((x) => x.id === id) || GENRES[0];
+  document.documentElement.style.setProperty('--genre', g.color);
+  els.genres.querySelectorAll('[data-genre]').forEach((b) => {
+    const on = b.dataset.genre === id;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  syncRovingTabindex(els.genres, '[data-genre]');
+  els.genreDesc.textContent = STYLES[id].desc;
+  els.instantGenre.textContent = STYLES[id].label.toLowerCase();
+  if (!quiet) {
+    savePrefs();
+    toast(state.hasSet ? `${STYLES[id].label} selected — hit MIX IT to flip the set` : `${STYLES[id].label} selected`);
+  }
+}
+
+function setLength(id, quiet = false) {
+  if (!LENGTHS[id]) return;
+  state.length = id;
+  els.lengthSeg.querySelectorAll('[data-len]').forEach((b) => {
+    const on = b.dataset.len === id;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  syncRovingTabindex(els.lengthSeg, '[data-len]');
+  if (!quiet) savePrefs();
 }
 
 function wire() {
@@ -782,7 +1214,7 @@ function wire() {
 
   els.play.addEventListener('click', () => {
     ensureAudio();
-    if (!state.mix) return;
+    if (!state.hasSet) return;
     const on = state.player.toggle();
     setPlaying(on);
     els.waveWrap.classList.add('live');
@@ -798,33 +1230,78 @@ function wire() {
   });
 
   els.seek.addEventListener('pointerdown', () => { state.dragging = true; });
+  // a drag the browser takes back (scroll gesture, lost capture, tab switch)
+  // must not leave the clock frozen in "dragging"
+  const dropDrag = () => { state.dragging = false; };
+  els.seek.addEventListener('pointercancel', dropDrag);
+  els.seek.addEventListener('lostpointercapture', dropDrag);
+  window.addEventListener('blur', dropDrag);
   window.addEventListener('pointerup', () => {
     if (!state.dragging) return;
     state.dragging = false;
-    if (state.player && state.mix) {
+    if (state.player && state.hasSet) {
       state.player.seek((Number(els.seek.value) / 1000) * state.player.duration);
     }
   });
   els.seek.addEventListener('input', () => {
-    if (!state.mix) return;
+    if (!state.hasSet) return;
     const t = (Number(els.seek.value) / 1000) * state.player.duration;
     els.tNow.textContent = fmtTime(t);
     els.cursor.style.left = `${(Number(els.seek.value) / 10)}%`;
     if (state.dragging) updateHeaderAt(t);
   });
   els.seek.addEventListener('change', () => {
-    if (!state.mix) return;
+    if (!state.hasSet) return;
     state.player.seek((Number(els.seek.value) / 1000) * state.player.duration);
   });
 
   els.wav.addEventListener('click', exportWav);
+  els.rec.addEventListener('click', toggleRecording);
+  els.instant.addEventListener('click', instantSet);
+  els.flip.addEventListener('input', () => {
+    state.flip = Number(els.flip.value) / 100;
+    els.flipVal.textContent = `${els.flip.value}%`;
+    savePrefs();
+  });
+  els.optFull.addEventListener('change', savePrefs);
+  wireRadioGroup(els.genres, '[data-genre]');
+  wireRadioGroup(els.lengthSeg, '[data-len]');
+  els.genres.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-genre]');
+    if (b) setGenre(b.dataset.genre);
+  });
+  els.lengthSeg.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-len]');
+    if (b) setLength(b.dataset.len);
+  });
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.installPrompt = e;
+    els.install.classList.remove('hidden');
+  });
+  els.install.addEventListener('click', async () => {
+    if (!state.installPrompt) return;
+    state.installPrompt.prompt();
+    try { await state.installPrompt.userChoice; } catch { /* ignore */ }
+    state.installPrompt = null;
+    els.install.classList.add('hidden');
+  });
+  window.addEventListener('appinstalled', () => { els.install.classList.add('hidden'); toast('installed — find Universal DJ on your home screen'); });
   els.share.addEventListener('click', shareSet);
-  els.ovClose.addEventListener('click', hideOverlay);
+  els.ovClose.addEventListener('click', cancelBuild);
 
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
+    if (trapOverlayKeys(e)) return;
+    if (!isShortcutTarget(e)) return;
+    if (e.code === 'Space') {
       e.preventDefault();
       els.play.click();
+    } else if (e.code === 'ArrowRight' && state.hasSet) {
+      e.preventDefault();
+      jumpTrack(1);
+    } else if (e.code === 'ArrowLeft' && state.hasSet) {
+      e.preventDefault();
+      jumpTrack(-1);
     }
   });
 
@@ -849,6 +1326,8 @@ function loadShared(recipe) {
   if (recipe.bpm) els.optBpm.value = recipe.bpm;
   if (recipe.shape && ARC_NAMES.includes(recipe.shape)) els.optShape.value = recipe.shape;
   if (recipe.kit && KIT_NAMES.includes(recipe.kit)) els.optKit.value = recipe.kit;
+  if (recipe.style && STYLES[recipe.style]) setGenre(recipe.style, true);
+  if (recipe.length && LENGTHS[recipe.length]) setLength(recipe.length, true);
 
   // show the journey immediately, even before the audio is re-rendered
   state.plan = recipe;
@@ -869,7 +1348,9 @@ function boot() {
   window.dbg = installDebug();
   window.__UDJ = state;
   fillSelects();
+  placeSections('empty');
   wire();
+  installMediaSession();
   renderCrate();
   previewHint();
   setStatus('idle');

@@ -4,9 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <meta name="description" content="Paste a playlist. Universal DJ compiles it into a set and layers a techno engine underneath. Runs entirely in your browser." />
+  <meta name="description" content="Any song, any genre, full length. Universal DJ turns a playlist — or one tap — into a beat-matched techno, metal, house, dubstep or drum & bass set, right in your browser." />
+  <meta name="theme-color" content="#05050a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <meta property="og:title" content="Universal DJ — any song, any genre" />
+  <meta property="og:description" content="Paste a playlist or tap a genre. Get a full-length, beat-matched DJ set in seconds. Free, in your browser." />
+  <meta property="og:image" content="assets/icon-512.png" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◢</text></svg>" />
-  <title>Universal DJ — playlist in, techno out</title>
+  <title>Universal DJ — any song, any genre</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -204,14 +210,6 @@
         </div>
       </div>
     </div>
-    <div class="notes" aria-hidden="true">
-      <div class="note">♫</div>
-      <div class="note">♪</div>
-      <div class="note">♫</div>
-      <div class="note">♪</div>
-      <div class="note">♫</div>
-      <div class="note">♪</div>
-    </div>
   </div>
   <div class="bg-glow" aria-hidden="true"></div>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -221,18 +219,19 @@
       <span class="mark" aria-hidden="true">◢◤</span>
       <div class="brand-text">
         <h1>UNIVERSAL<span>DJ</span></h1>
-        <p>playlist in · techno out</p>
+        <p>any song · any genre · full length</p>
       </div>
     </div>
     <div class="top-actions">
       <span id="status" class="pill">booting</span>
+      <button id="btn-install" class="btn tiny install hidden" title="Install Universal DJ as an app">⤓ install app</button>
       <button id="btn-share" class="btn tiny ghost" disabled title="Copy a link to this set recipe">↗ share set</button>
       <a id="link-github" class="btn tiny ghost" href="https://github.com/rjn01/Universal-DJ" target="_blank" rel="noopener">github</a>
       <button id="btn-theme" class="btn tiny ghost" title="Switch theme">🪐 space</button>
     </div>
   </header>
 
-  <main>
+  <main id="app" data-phase="empty">
     <!-- ============================= BOOTH ============================= -->
     <section class="booth panel" id="booth">
       <div class="booth-glow" aria-hidden="true"></div>
@@ -262,13 +261,34 @@
         <button id="btn-stop" class="btn icon" disabled aria-label="Stop">■</button>
         <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1" disabled aria-label="Seek" />
         <div class="clock"><b id="t-now">0:00</b><span class="dim">/</span><span id="t-total">0:00</span></div>
-        <button id="btn-wav" class="btn ghost" disabled>⬇ wav</button>
+        <button id="btn-rec" class="btn ghost rec" disabled title="Record what you hear to a file">● rec</button>
+        <button id="btn-wav" class="btn ghost" disabled title="Download the rendered set as WAV (quick sets)">⬇ wav</button>
       </div>
     </section>
 
-    <div class="grid">
+    <!-- ============================= STUDIO ============================ -->
+    <section class="panel studio" id="studio">
+      <header class="studio-head">
+        <div>
+          <h3>flip it into</h3>
+          <p class="sub" id="genre-desc">pick a genre — every song gets rebuilt around it</p>
+        </div>
+        <div class="seg" id="opt-length" role="radiogroup" aria-label="Set length"></div>
+      </header>
+      <div class="genres" id="genre-chips" role="radiogroup" aria-label="Genre"></div>
+      <div class="studio-foot">
+        <label class="flip" title="How hard the genre effects bite into the songs themselves">
+          <span>flip</span>
+          <input id="opt-flip" type="range" min="0" max="100" step="5" value="70" aria-label="Flip amount" />
+          <b id="flip-val">70%</b>
+        </label>
+        <button id="btn-instant" class="btn instant" title="Pull trending full-length tracks for this genre and mix them">⚡ instant <span id="instant-genre">techno</span> set</button>
+      </div>
+    </section>
+
+    <div class="workspace" id="workspace">
       <!-- ============================= CRATE ============================ -->
-      <section class="panel crate">
+      <section class="panel crate" id="crate-panel">
         <header class="panel-head">
           <h3>crate</h3>
           <span id="crate-count" class="sub">empty</span>
@@ -292,7 +312,7 @@ https://youtu.be/..."></textarea>
           <input id="file-input" type="file" accept="audio/*" multiple hidden />
           <div class="dz-text">
             <b>drop your own tracks</b>
-            <span>full-length files beat 30-second previews — <span id="lib-count">none yet</span></span>
+            <span>your own files always play full length — <span id="lib-count">none yet</span></span>
           </div>
           <button id="btn-files" class="btn ghost tiny">browse</button>
         </div>
@@ -302,46 +322,57 @@ https://youtu.be/..."></textarea>
         <div class="knobs">
           <label>bpm <input id="opt-bpm" type="number" min="60" max="200" step="1" placeholder="auto" /></label>
           <label>arc <select id="opt-shape"></select></label>
-          <label>kit <select id="opt-kit"></select></label>
+          <label>drums <select id="opt-kit"></select></label>
         </div>
+        <label class="toggle" title="Search Audius for full-length, artist-uploaded versions before falling back to 30-second previews">
+          <input id="opt-full" type="checkbox" checked />
+          <span>find full-length versions <em>(Audius · free, artist-licensed)</em></span>
+        </label>
 
         <button id="btn-mix" class="btn mix" disabled>◈ mix it</button>
-        <p class="fineprint">rendered in your browser · nothing uploaded</p>
+        <p class="fineprint">mixed in your browser · nothing uploaded · artists credited</p>
       </section>
 
       <!-- ============================== PLAN ============================ -->
-      <section class="panel plan">
+      <section class="panel plan" id="plan-panel">
         <header class="panel-head">
           <h3>set plan</h3>
           <span id="plan-sub" class="sub">—</span>
         </header>
-        <canvas id="arc-canvas" width="680" height="210"></canvas>
+        <canvas id="arc-canvas" width="960" height="300" aria-label="Energy arc of the set"></canvas>
         <ol id="plan-list" class="plan-list">
           <li class="empty">Compile a set to see the journey.</li>
         </ol>
       </section>
+      <div class="side" id="side"></div>
     </div>
   </main>
 
   <footer>
-    <span>UNIVERSALDJ</span> · a set is a recipe, not a file · built with the Web Audio API ·
+    <span>UNIVERSALDJ</span> · a set is a recipe, not a file · full-length music from
+    <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> artists ·
     <span class="dim">no server, no upload, no bill</span>
   </footer>
 
   <!-- ============================= OVERLAY ============================== -->
-  <div id="overlay" class="overlay hidden" role="dialog" aria-live="polite">
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ov-kicker" aria-describedby="ov-title">
     <div class="overlay-card">
       <p class="overlay-kicker" id="ov-kicker">producing set</p>
-      <h4 id="ov-title">reading the crate…</h4>
+      <h4 id="ov-title" aria-live="polite">reading the crate…</h4>
       <div class="bar"><i id="ov-bar"></i></div>
       <ul id="ov-log" class="ov-log"></ul>
-      <button id="ov-close" class="btn ghost hidden">close</button>
+      <button id="ov-close" class="btn ghost hidden" type="button">cancel</button>
     </div>
   </div>
 
   <div id="toast" class="toast" role="status"></div>
 
   <script type="module" src="src/ui.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+  </script>
   <script>
     (function () {
       var btn = document.getElementById('btn-theme');

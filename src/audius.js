@@ -1,0 +1,174 @@
+// Audius: FULL-LENGTH, artist-uploaded music with a free, key-less public API.
+//
+//   GET https://api.audius.co/v1/tracks/search?query=…&app_name=…
+//   GET https://api.audius.co/v1/tracks/trending?genre=Techno&time=week&app_name=…
+//   GET https://api.audius.co/v1/tracks/{id}/stream?app_name=…   -> 302 to a CDN
+//
+// Every endpoint (including the stream redirect target) answers with
+// `Access-Control-Allow-Origin: *`, so the browser can fetch and decode the
+// whole song directly. Artists upload these themselves and opt into streaming,
+// which is what makes this the legal backbone of full-length sets.
+
+export const AUDIUS_API = 'https://api.audius.co/v1';
+export const AUDIUS_APP = 'universal-dj';
+export const AUDIUS_WEB = 'https://audius.co';
+
+// DJ mixes on Audius run for an hour; jingles run for 20 seconds. A set wants songs.
+export const MIN_SONG_SEC = 60;
+export const MAX_SONG_SEC = 12 * 60;
+
+// Our style names -> Audius genre labels (exact strings the API uses).
+export const STYLE_GENRES = {
+  techno: ['Techno', 'Tech House'],
+  hardtechno: ['Techno', 'Hardstyle'],
+  house: ['House', 'Tech House', 'Deep House'],
+  metal: ['Metal'],
+  rock: ['Rock', 'Alternative'],
+  dubstep: ['Dubstep'],
+  dnb: ['Drum & Bass'],
+  electro: ['Electronic', 'Electro'],
+  ambient: ['Ambient', 'Downtempo'],
+};
+
+export function genresForStyle(style) {
+  return STYLE_GENRES[style] || STYLE_GENRES.techno;
+}
+
+export function isSongLength(sec) {
+  return Number.isFinite(sec) && sec >= MIN_SONG_SEC && sec <= MAX_SONG_SEC;
+}
+
+export function audiusStreamUrl(id) {
+  return `${AUDIUS_API}/tracks/${encodeURIComponent(id)}/stream?app_name=${AUDIUS_APP}`;
+}
+
+// Pure mapper: raw Audius tracks -> our normalized track shape. Unit-tested.
+// Drops anything that is gated, unstreamable, or not song-length.
+export function mapAudiusResults(results, { songsOnly = true } = {}) {
+  if (!Array.isArray(results)) return [];
+  return results
+    .filter((e) => e && e.id && e.title)
+    .filter((e) => e.is_streamable !== false && !e.is_stream_gated && e.is_delete !== true)
+    .filter((e) => !songsOnly || isSongLength(e.duration))
+    // uploads labelled as clips are not the song, however long the file is
+    .filter((e) => !songsOnly || !/\b(preview|snippet|teaser|sample pack|demo clip)\b/i.test(e.title))
+    .map((e) => {
+      const user = e.user || {};
+      const art = e.artwork || {};
+      return {
+        provider: 'audius',
+        id: `au-${e.id}`,
+        providerId: String(e.id),
+        title: String(e.title).trim(),
+        artist: String(user.name || user.handle || 'Unknown').trim(),
+        album: '',
+        cover: art['480x480'] || art['150x150'] || '',
+        duration: Math.round(e.duration || 0),
+        genre: e.genre || '',
+        bpm: Number(e.bpm) > 0 ? Number(e.bpm) : 0,
+        plays: e.play_count || 0,
+        link: e.permalink ? `${AUDIUS_WEB}${e.permalink}` : '',
+        preview: audiusStreamUrl(e.id),   // the WHOLE song, not a preview
+        _full: true,
+      };
+    });
+}
+
+async function getJson(url, timeout = 10000) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeout) : 0;
+  try {
+    const res = await fetch(url, controller ? { signal: controller.signal } : {});
+    if (!res.ok) throw new Error(`audius ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function searchAudius(query, limit = 8) {
+  const q = String(query || '').trim();
+  if (!q) return [];
+  const url = `${AUDIUS_API}/tracks/search?query=${encodeURIComponent(q)}&limit=${Math.min(50, limit * 2)}&app_name=${AUDIUS_APP}`;
+  const data = await getJson(url);
+  return mapAudiusResults(data && data.data).slice(0, limit);
+}
+
+export async function trendingAudius(genre, { time = 'week', limit = 20 } = {}) {
+  const url = `${AUDIUS_API}/tracks/trending?genre=${encodeURIComponent(genre)}&time=${time}&limit=${Math.min(100, limit)}&app_name=${AUDIUS_APP}`;
+  const data = await getJson(url);
+  return mapAudiusResults(data && data.data);
+}
+
+// Deterministic-per-seed shuffle so "instant set" gives a fresh crate each tap.
+export function shuffle(list, seed = Date.now()) {
+  const out = [...list];
+  let s = (seed >>> 0) || 1;
+  const rnd = () => {
+    s ^= s << 13; s >>>= 0;
+    s ^= s >>> 17;
+    s ^= s << 5; s >>>= 0;
+    return s / 4294967296;
+  };
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+// How far (in %) a track must be warped to sit in a tempo pocket, allowing
+// half/double time. 0 = already inside. Unknown BPM counts as a mild miss.
+export function tempoMiss(bpm, [lo, hi]) {
+  if (!(bpm > 0)) return 6;
+  let best = Infinity;
+  for (const r of [0.5, 1, 2]) {
+    const b = bpm * r;
+    const miss = b < lo ? (lo - b) / lo : b > hi ? (b - hi) / hi : 0;
+    best = Math.min(best, miss * 100);
+  }
+  return best;
+}
+
+// Pick `count` tracks across several genre charts: unique by id AND by artist,
+// so a set never plays the same producer back-to-back. With a tempo `range`,
+// tracks that would need a big (pitch-shifting) warp go to the back of the line.
+export function pickInstantCrate(lists, count = 8, seed = Date.now(), range = null) {
+  let pool = shuffle(lists.flat(), seed);
+  if (range) {
+    const close = pool.filter((t) => tempoMiss(t.bpm, range) <= 6);
+    const far = pool.filter((t) => tempoMiss(t.bpm, range) > 6);
+    pool = [...close, ...far];
+  }
+  const seenId = new Set();
+  const seenArtist = new Set();
+  const out = [];
+  for (const t of pool) {
+    const artist = (t.artist || '').toLowerCase();
+    if (seenId.has(t.id) || seenArtist.has(artist)) continue;
+    seenId.add(t.id);
+    seenArtist.add(artist);
+    out.push(t);
+    if (out.length >= count) break;
+  }
+  return out;
+}
+
+// One tap -> a crate of full-length tracks for a genre.
+export async function instantCrate(style, { count = 8, seed = Date.now(), range = null } = {}) {
+  const genres = genresForStyle(style);
+  const lists = await Promise.all(genres.map(async (g) => {
+    const out = [];
+    for (const time of ['week', 'month']) {
+      try { out.push(...await trendingAudius(g, { time, limit: 40 })); } catch { /* try next */ }
+      if (out.length >= count * 2) break;
+    }
+    return out;
+  }));
+  return pickInstantCrate(lists, count, seed, range);
+}
+
+export default {
+  AUDIUS_API, STYLE_GENRES, genresForStyle, mapAudiusResults, searchAudius,
+  trendingAudius, instantCrate, pickInstantCrate, audiusStreamUrl, isSongLength, shuffle,
+};
