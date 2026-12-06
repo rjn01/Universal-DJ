@@ -98,7 +98,71 @@ export const STYLES = {
     phaser: 0.2,
     desc: 'Propulsive 150 BPM, max-gain drive and pumping bass for serious boom.',
   },
+  dnb: {
+    label: 'Drum & Bass',
+    tempo: 174,
+    drive: 1.1,
+    lowpass: 0.72,
+    highpass: 0.018,
+    delay: { time: '16th', feedback: 0.22, mix: 0.14 },
+    reverb: { size: 0.4, mix: 0.1 },
+    wobble: 0.25,
+    phaser: 0.1,
+    desc: 'Rolling breakbeats at 174, sub pressure, crisp tops.',
+  },
 };
+
+// How each genre is BUILT, not just how it is EQ'd: which drum kit the
+// generated bed uses, which groove it plays, and the tempo pocket the set is
+// pulled into. `range` keeps "auto" BPM honest: a metal set lands at metal
+// speed, a house set at house speed.
+export const STYLE_RIG = {
+  techno: { kit: 'warehouse', groove: 'four', range: [128, 142] },
+  hardtechno: { kit: 'hard', groove: 'four', range: [145, 160] },
+  house: { kit: 'melodic', groove: 'house', range: [120, 128] },
+  metal: { kit: 'metal', groove: 'metal', range: [150, 180] },
+  rock: { kit: 'metal', groove: 'rock', range: [118, 140] },
+  dubstep: { kit: 'hard', groove: 'halftime', range: [138, 150] },
+  dnb: { kit: 'minimal', groove: 'breaks', range: [170, 178] },
+  electro: { kit: 'warehouse', groove: 'breaks', range: [120, 132] },
+  ambient: { kit: 'melodic', groove: 'sparse', range: [80, 110] },
+};
+
+export function getRig(name) {
+  return STYLE_RIG[name] || STYLE_RIG.techno;
+}
+
+// Pull a tempo into the style's pocket by octaves first (a 87 BPM track is a
+// 174 BPM track for DnB), then clamp.
+export function styleTempo(name, autoBpm) {
+  const [lo, hi] = getRig(name).range;
+  const fallback = getStyle(name).tempo;
+  if (!(autoBpm > 0)) return Math.round(Math.max(lo, Math.min(hi, fallback)));
+  let b = autoBpm;
+  for (let i = 0; i < 4 && b < lo; i++) if (b * 2 <= hi * 1.06) b *= 2; else break;
+  for (let i = 0; i < 4 && b > hi; i++) if (b / 2 >= lo * 0.94) b /= 2; else break;
+  return Math.round(Math.max(lo, Math.min(hi, b)));
+}
+
+// "Flip" amount 0..1: how hard the genre FX bite into the songs themselves.
+// 0 = songs untouched (only the bed changes), 1 = full preset.
+export function flipParams(name, amount = 0.7) {
+  const s = getStyle(name);
+  const a = Math.max(0, Math.min(1, Number.isFinite(amount) ? amount : 0.7));
+  const lerp = (x, y) => x + (y - x) * a;
+  return {
+    drive: s.drive * a,
+    lowpass: lerp(0.98, s.lowpass),
+    highpass: lerp(0.0012, s.highpass),
+    delayMix: s.delay.mix * a,
+    delayFeedback: s.delay.feedback,
+    delayTime: s.delay.time,
+    reverbMix: s.reverb.mix * a,
+    reverbSize: s.reverb.size,
+    wobble: s.wobble * a,
+    phaser: s.phaser * a,
+  };
+}
 
 export const STYLE_NAMES = Object.keys(STYLES);
 

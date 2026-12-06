@@ -10,6 +10,23 @@ import { resolveAudioSource, genTrack } from './api.js';
 import { hash31 } from './synth.js';
 import { compact } from './recipe.js';
 import { NOTE_NAMES } from './camelot.js';
+import { buildTimeline } from './render.js';
+import { timelinePeaks } from './mixgraph.js';
+import { encodeWav16 } from './wav.js';
+
+// Live (streamed) engine for anything longer than a quick set. Short sets are
+// rendered offline so they can be bounced to WAV instantly.
+export function engineFor(length) {
+  return length === 'club' || length === 'full' ? 'live' : 'offline';
+}
+
+// Slice a whole-track peak envelope down to the part of the song that plays.
+export function regionPeaks(peaks, duration, inSec, lengthSec) {
+  if (!peaks || !peaks.length || !(duration > 0)) return peaks;
+  const a = Math.max(0, Math.floor((inSec / duration) * peaks.length));
+  const b = Math.min(peaks.length, Math.max(a + 1, Math.ceil(((inSec + lengthSec) / duration) * peaks.length)));
+  return peaks.slice(a, b);
+}
 
 export const BED_SAMPLE_RATE = 22050;
 
@@ -47,30 +64,60 @@ export class SetProducer {
     this.cache = new Map();
   }
 
-  async decodeTrack(track) {
+  // Fetch (or reuse) the compressed bytes of a track. Cheap to keep: a 5-minute
+  // song is ~5 MB compressed versus ~110 MB decoded.
+  async loadSource(track) {
     const cached = this.cache.get(track.id);
     if (cached) return cached;
-    const src = await resolveAudioSource(track);
-    let buffer;
-    if (src.kind === 'pcm') {
-      buffer = pcmToBuffer(this.ctx, src.subject);
+    let entry;
+    if (track._file) {
+      entry = { blob: track._file, pcm: null };
     } else {
-      const bytes = await src.subject.arrayBuffer();
-      buffer = await this.ctx.decodeAudioData(bytes);
+      const src = await resolveAudioSource(track);
+      entry = src.kind === 'pcm' ? { blob: null, pcm: src.subject } : { blob: src.subject, pcm: null };
     }
-    this.cache.set(track.id, buffer);
-    return buffer;
+    this.cache.set(track.id, entry);
+    // never let the cache grow without bound across many sets
+    while (this.cache.size > 80) this.cache.delete(this.cache.keys().next().value);
+    return entry;
+  }
+
+  // Decode for analysis/rendering. `lean` decodes at 22.05 kHz through a
+  // throwaway OfflineAudioContext: half the memory, plenty for BPM and key.
+  async decodeTrack(track, { lean = false } = {}) {
+    const src = await this.loadSource(track);
+    if (src.pcm) return pcmToBuffer(this.ctx, src.pcm);
+    const bytes = await src.blob.arrayBuffer();
+    const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
+    const decoder = lean && Offline ? new Offline(2, 1, 22050) : this.ctx;
+    return decoder.decodeAudioData(bytes);
+  }
+
+  // A URL the live engine can stream from.
+  sourceUrl(track) {
+    const src = this.cache.get(track.id);
+    if (track._file && track.preview) return { url: track.preview, owned: false };
+    if (src && src.blob) return { url: URL.createObjectURL(src.blob), owned: true };
+    if (src && src.pcm) {
+      const wav = encodeWav16(src.pcm.left, src.pcm.right || src.pcm.left, src.pcm.sr);
+      return { url: URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })), owned: true };
+    }
+    return null;
   }
 
   // entries: parsed playlist entries. opts: { bpm, shape, kit, style, name }
-  async build(entries, { onProgress = () => {}, bpm, shape = 'peak', kit = 'warehouse', style = 'techno', name, library = [] } = {}) {
+  async build(entries, {
+    onProgress = () => {}, bpm, shape = 'peak', kit, style = 'techno', name, library = [],
+    length = 'quick', flip = 0.7, fullSources = true,
+  } = {}) {
     if (!entries || !entries.length) throw new Error('the crate is empty');
+    const engine = engineFor(length);
 
     // 1 — resolve every entry to a playable source -----------------------
     const resolved = [];
     for (let i = 0; i < entries.length; i++) {
       onProgress({ phase: 'resolve', index: i, total: entries.length, title: entries[i].title || entries[i].raw });
-      resolved.push(await resolveEntry(entries[i], { library }));
+      resolved.push(await resolveEntry(entries[i], { library, full: fullSources }));
     }
 
     // 2 — decode + analyse ----------------------------------------------
@@ -80,11 +127,15 @@ export class SetProducer {
       onProgress({ phase: 'analyse', index: i, total: resolved.length, title: item.track.title, match: item.match, fidelity: item.fidelity });
       let buffer;
       let track = item.track;
+      let fidelity = item.fidelity;
       try {
-        buffer = await this.decodeTrack(track);
+        buffer = await this.decodeTrack(track, { lean: engine === 'live' });
       } catch (err) {
+        onProgress({ phase: 'warn', index: i, title: track.title, message: (err && err.message) || 'decode failed' });
         const gen = genTrack(`gen-${hash31(track.title)}`, track.title, track.artist);
         track = gen;
+        fidelity = 'synth';
+        this.cache.set(gen.id, { blob: null, pcm: gen._pcm });
         buffer = pcmToBuffer(this.ctx, gen._pcm);
       }
       const duration = buffer.duration;
@@ -97,8 +148,8 @@ export class SetProducer {
       );
       const analysis = analyzeChannel(channel, buffer.sampleRate, { maxSeconds: 45 });
       analysed.push({
-        ...item, track, buffer, analysis, duration, inSec: start,
-        peaks: computePeaks(buffer.getChannelData(0), 96),
+        ...item, track, fidelity, buffer: engine === 'live' ? null : buffer, analysis, duration,
+        peaks: computePeaks(buffer.getChannelData(0), engine === 'live' ? 480 : 96),
       });
     }
 
@@ -118,19 +169,55 @@ export class SetProducer {
       energy: a.analysis.energy,
       vocal: a.analysis.vocal,
       duration: a.duration,
-      inSec: a.inSec,
       fidelity: a.fidelity,
       match: a.match,
+      link: a.track.link || '',
+      cover: a.track.cover || '',
     }));
 
-    const plan = compileSet(tracks, { bpm, shape, kit, style, name: name || 'Untitled set' });
+    const plan = compileSet(tracks, { bpm, shape, kit, style, length, name: name || 'Untitled set' });
+    const firstKey = plan.tracks[0] ? plan.tracks[0].key : 'A';
+    const bedPcm = renderBed({
+      sr: BED_SAMPLE_RATE,
+      bpm: plan.bpm,
+      bars: 8,
+      energy: 1,
+      kit: plan.kit,
+      groove: plan.groove,
+      seed: 7,
+      root: rootForNote(firstKey),
+    });
+    const recipe = { ...compact({ ...plan, name: plan.name }), name: plan.name || name || 'Untitled set' };
+    const findSource = (tr, i) => analysed.find((a) => (a.track.id || '') === tr.id) || analysed[i];
+
+    // LIVE: stream every song from its compressed bytes, nothing rendered ----
+    if (engine === 'live') {
+      onProgress({ phase: 'render', progress: 0.5 });
+      const timeline = buildTimeline(plan);
+      const sources = new Map();
+      const peaksById = new Map();
+      const barSec = 240 / plan.bpm;
+      plan.tracks.forEach((tr, i) => {
+        const source = findSource(tr, i);
+        if (!source) return;
+        const url = this.sourceUrl(source.track);
+        if (url) sources.set(tr.id, { ...url, inSec: tr.inSec || 0 });
+        peaksById.set(tr.id, regionPeaks(source.peaks, source.duration, tr.inSec || 0, tr.bars * barSec * (tr.warp || 1)));
+      });
+      onProgress({ phase: 'render', progress: 1 });
+      return {
+        plan, recipe, engine, analysed, timeline,
+        live: { plan, timeline, sources, bedPcm, style, flip },
+        peaks: timelinePeaks(timeline, peaksById, 1400),
+      };
+    }
 
     // 4 — slice just the part we play, then drop the full buffers --------
     const barSec = 240 / plan.bpm;
     const buffers = new Map();
     for (const tr of plan.tracks) {
-      const source = analysed.find((a) => (a.track.id || '') === tr.id) || analysed[plan.tracks.indexOf(tr)];
-      if (!source) continue;
+      const source = findSource(tr, plan.tracks.indexOf(tr));
+      if (!source || !source.buffer) continue;
       const needSec = tr.bars * barSec * (tr.warp || 1) + 0.4;
       const startSec = Math.max(0, Math.min(tr.inSec || 0, source.buffer.duration - 0.5));
       const available = source.buffer.duration - startSec;
@@ -141,26 +228,14 @@ export class SetProducer {
 
     // 5 — render ---------------------------------------------------------
     onProgress({ phase: 'render', progress: 0 });
-    const firstKey = plan.tracks[0] ? plan.tracks[0].key : 'A';
-    const bedPcm = renderBed({
-      sr: BED_SAMPLE_RATE,
-      bpm: plan.bpm,
-      bars: 8,
-      energy: 1,
-      kit: plan.kit,
-      seed: 7,
-      root: rootForNote(firstKey),
-    });
 
     const sampleRate = plan.seconds > 400 ? 32000 : 44100;
     const { buffer, timeline } = await renderMix({
-      plan, buffers, bedPcm, sampleRate,
+      plan, buffers, bedPcm, sampleRate, style, flip,
       onProgress: (p) => onProgress({ phase: 'render', progress: p }),
     });
 
-    const recipe = { ...compact({ ...plan, name: plan.name }), name: plan.name || name || 'Untitled set' };
-
-    return { plan, recipe, mix: buffer, timeline, analysed };
+    return { plan, recipe, engine, mix: buffer, timeline, analysed };
   }
 }
 

@@ -16,7 +16,7 @@ export class SetPlayer {
     this.gain.gain.value = 0.95;
     this.analyser = ctx.createAnalyser();
     this.analyser.fftSize = 1024;
-    this.analyser.smoothingTimeConstant = 0.82;
+    this.analyser.smoothingTimeConstant = 0.55; // quick enough to see kicks
     this.gain.connect(this.analyser);
     this.analyser.connect(ctx.destination);
     this.data = new Uint8Array(this.analyser.frequencyBinCount);
@@ -112,10 +112,12 @@ export class SetPlayer {
   bass() {
     if (!this.analyser) return 0;
     this.analyser.getByteFrequencyData(this.data);
+    // bins 1..6 ≈ 40–260 Hz at 44.1 kHz: kick and sub, without the DC bin.
+    // Unclamped 0..1, so the UI can tell a kick from a held bassline.
     let sum = 0;
-    const n = Math.min(10, this.data.length);
-    for (let i = 0; i < n; i++) sum += this.data[i];
-    return Math.min(1, sum / (n * 220));
+    const n = Math.min(7, this.data.length);
+    for (let i = 1; i < n; i++) sum += this.data[i];
+    return sum / ((n - 1) * 255);
   }
 
   setVolume(v) {

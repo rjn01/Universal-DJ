@@ -11,12 +11,23 @@ const track = (over = {}) => ({
   bpm: 128, key: 'A', mode: 'minor', camelot: '8A', energy: 0.5, duration: 30, ...over,
 });
 
-test('warpPlan uses double time for a 70 BPM track at 140', () => {
+test('warpPlan locks a 70 BPM track to 140 as half-time, at its own speed', () => {
   const w = warpPlan(70, 140);
   assert.equal(w.ratio, 2);
-  assert.ok(Math.abs(w.playbackRate - 2) < 1e-6);
-  assert.equal(w.pitch, 12 % 12 === 0 ? w.pitch : w.pitch); // 2x is a full octave
-  assert.equal(((w.pitch % 12) + 12) % 12, 0); // same pitch class
+  assert.ok(Math.abs(w.playbackRate - 1) < 1e-6); // no octave chipmunk
+  assert.equal(w.pitch, 0);
+});
+
+test('warpPlan half-time lock still applies the fine warp', () => {
+  const w = warpPlan(84, 174);           // 84*2 = 168 -> needs +3.6%
+  assert.equal(w.ratio, 2);
+  assert.ok(Math.abs(w.playbackRate - 174 / 168) < 1e-6);
+});
+
+test('warpPlan 3:2 ratios still play at the matched speed', () => {
+  const w = warpPlan(96, 144);           // 96*1.5 = 144 exactly
+  assert.equal(w.ratio, 1.5);
+  assert.ok(Math.abs(w.playbackRate - 1.5) < 1e-6);
 });
 
 test('warpPlan keeps small tempo changes as small warps', () => {

@@ -110,6 +110,7 @@ export function compact(recipe) {
     style: recipe.style || 'techno',
     kit: recipe.kit || 'warehouse',
     shape: recipe.shape || 'peak',
+    length: recipe.length || 'quick',
     arc: Array.isArray(recipe.arc) ? recipe.arc.map((n) => Math.round(n * 100) / 100) : [],
     tracks: (recipe.tracks || []).map((t) => {
       const out = {
@@ -117,6 +118,7 @@ export function compact(recipe) {
         artist: t.artist || '',
         provider: t.provider || 'query',
         providerId: t.providerId || '',
+        ...(t.link ? { link: t.link } : {}),
         bpm: round(t.bpm, 1),
         key: t.key || 'C',
         mode: t.mode || 'major',
@@ -152,7 +154,7 @@ export function validateRecipe(recipe) {
     recipe.tracks.forEach((t, i) => {
       if (!t || typeof t !== 'object') errors.push(`track ${i} is not an object`);
       else if (!t.title && !t.query) errors.push(`track ${i} has no title or query`);
-      else if (t.bars != null && !(t.bars > 0 && t.bars <= 128)) errors.push(`track ${i} bad bars`);
+      else if (t.bars != null && !(t.bars > 0 && t.bars <= 512)) errors.push(`track ${i} bad bars`);
     });
   }
   if (recipe.bpm != null && !(recipe.bpm >= 40 && recipe.bpm <= 220)) errors.push('bpm out of range');

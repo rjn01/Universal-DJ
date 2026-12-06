@@ -2,7 +2,8 @@
 // actual playable track. This is where "share your playlist" meets reality:
 // we can read links' metadata, but we never download anybody's audio.
 
-import { searchSongs, genTrack } from './api.js';
+import { searchSongs, genTrack, searchJamendo, getJamendoClientId } from './api.js';
+import { searchAudius } from './audius.js';
 import { hash31 } from './synth.js';
 
 export function normalizeText(s) {
@@ -46,6 +47,64 @@ export function scoreMatch(entry, track) {
   if (wt && nt.includes(wt)) score += 0.08;
   if (track.preview) score += 0.05;
   return Math.max(0, Math.min(1, score));
+}
+
+// Stricter score for FULL-length sources. Audius is full of remixes and
+// bootlegs whose uploader is the remixer ("One More Time (Xavi Remix)" by
+// Xavi), so the wanted artist may live in the title instead of the artist
+// field. A same-named song by somebody else must NOT win.
+export function fullScore(entry, track) {
+  const wantTitle = tokens(entry.title);
+  const wantArtist = tokens(entry.artist);
+  const gotTitle = tokens(track.title);
+  if (!gotTitle.length || !wantTitle.length) return 0;
+  const gotAll = new Set([...tokens(track.artist), ...gotTitle]);
+  const hits = (want, have) => want.filter((w) => have.has(w)).length / want.length;
+
+  let score = hits(wantTitle, new Set(gotTitle)) * 0.62;
+  const nt = normalizeText(track.title);
+  const wt = normalizeText(entry.title);
+  if (nt === wt) score += 0.12;
+  else if (nt.includes(wt)) score += 0.08;
+  if (wantArtist.length) {
+    const artistHit = hits(wantArtist, gotAll);
+    score += artistHit * 0.3;
+    if (artistHit < 0.5) score *= 0.5;
+  } else {
+    score += 0.1;
+  }
+  return Math.max(0, Math.min(1, score));
+}
+
+export const FULL_MATCH_MIN = 0.6;
+
+// Find a full-length version of the entry. Never throws.
+export async function findFullLength(entry, query, { searchers } = {}) {
+  const list = searchers || defaultFullSearchers();
+  for (const search of list) {
+    let found = [];
+    try { found = await search(query); } catch { found = []; }
+    let best = null;
+    let bestScore = 0;
+    for (const c of found || []) {
+      const s = fullScore(entry, c);
+      if (s > bestScore) { bestScore = s; best = c; }
+    }
+    if (best && bestScore >= FULL_MATCH_MIN) return { track: best, match: bestScore };
+  }
+  return null;
+}
+
+function defaultFullSearchers() {
+  const out = [(q) => searchAudius(q, 8)];
+  if (getJamendoClientId()) out.push((q) => searchJamendo(q, 8));
+  return out;
+}
+
+function isRemixOf(entry, track) {
+  const t = normalizeText(track.title);
+  const want = normalizeText(entry.title);
+  return /\b(remix|edit|bootleg|flip|vip|rework)\b/.test(t) && !/\b(remix|edit|bootleg|flip|vip|rework)\b/.test(want);
 }
 
 function synthFallback(entry, reason) {
@@ -94,8 +153,13 @@ export function libraryMatch(entry, library) {
   return bestScore >= 0.6 ? { track: best, match: bestScore } : null;
 }
 
-export async function resolveEntry(entry, { limit = 6, library = [] } = {}) {
+export async function resolveEntry(entry, { limit = 6, library = [], full = true, searchers } = {}) {
   if (!entry) return null;
+
+  // an entry that already carries a resolved full track (instant sets)
+  if (entry.kind === 'track' && entry.track) {
+    return { entry, track: entry.track, match: 1, fidelity: entry.track._full ? 'full' : 'preview', note: entry.track.provider || '' };
+  }
 
   // an entry created by dropping a file always plays that file
   if (entry.kind === 'local' && entry.track) {
@@ -129,7 +193,21 @@ export async function resolveEntry(entry, { limit = 6, library = [] } = {}) {
     return { entry: queryEntry, track: local.track, match: local.match, fidelity: 'full', note: 'from your library' };
   }
 
-  // 2. otherwise streamable metadata + a legal preview
+  // 2. a FULL-length, artist-licensed stream (Audius, Jamendo when configured)
+  if (full) {
+    const hit = await findFullLength(queryEntry, query, { searchers });
+    if (hit) {
+      return {
+        entry: queryEntry,
+        track: hit.track,
+        match: hit.match,
+        fidelity: 'full',
+        note: isRemixOf(queryEntry, hit.track) ? `full-length remix via ${hit.track.provider}` : `full length via ${hit.track.provider}`,
+      };
+    }
+  }
+
+  // 3. otherwise streamable metadata + a legal 30-second preview
 
   let candidates = [];
   try {
@@ -157,4 +235,4 @@ export async function resolveEntry(entry, { limit = 6, library = [] } = {}) {
   };
 }
 
-export default { resolveEntry, scoreMatch, fetchOEmbed, normalizeText, libraryMatch };
+export default { resolveEntry, scoreMatch, fullScore, findFullLength, fetchOEmbed, normalizeText, libraryMatch };

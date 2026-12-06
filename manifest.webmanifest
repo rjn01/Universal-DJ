@@ -1,0 +1,17 @@
+{
+  "name": "Universal DJ — any song, any genre",
+  "short_name": "Universal DJ",
+  "description": "Paste a playlist or tap a genre. Get a full-length, beat-matched techno, metal, house, dubstep or drum & bass set.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05050a",
+  "theme_color": "#05050a",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

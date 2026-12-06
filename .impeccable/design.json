@@ -1,0 +1,660 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T01:10:50.027360+00:00",
+  "title": "Design System: Universal DJ",
+  "extensions": {
+    "colorMeta": {
+      "stage-magenta": {
+        "role": "primary",
+        "displayName": "Stage Magenta",
+        "canonical": "#ff2d78",
+        "oklch": "oklch(66% 0.241 7)",
+        "tonalRamp": [
+          "#1e0007",
+          "#4b001c",
+          "#7d0034",
+          "#b4004e",
+          "#eb106a",
+          "#ff6790",
+          "#ff9eb9",
+          "#ffd3e3"
+        ]
+      },
+      "nebula-violet": {
+        "role": "primary",
+        "displayName": "Nebula Violet",
+        "canonical": "#a855f7",
+        "oklch": "oklch(63% 0.233 304)",
+        "tonalRamp": [
+          "#11041e",
+          "#30124c",
+          "#54247f",
+          "#7a38b7",
+          "#a24fef",
+          "#bf83ff",
+          "#ddb1ff",
+          "#fcdfff"
+        ]
+      },
+      "readout-cyan": {
+        "role": "primary",
+        "displayName": "Readout Cyan",
+        "canonical": "#22e0ff",
+        "oklch": "oklch(83% 0.142 213)",
+        "tonalRamp": [
+          "#000f14",
+          "#002c37",
+          "#004d5e",
+          "#007188",
+          "#0096b3",
+          "#36b7cf",
+          "#84d8ea",
+          "#c2faff"
+        ]
+      },
+      "acid-lime": {
+        "role": "tertiary",
+        "displayName": "Acid Lime",
+        "canonical": "#c8ff3d",
+        "oklch": "oklch(93% 0.215 125)",
+        "tonalRamp": [
+          "#070e00",
+          "#1b2c00",
+          "#324c00",
+          "#4b6f00",
+          "#669500",
+          "#8db620",
+          "#b6d876",
+          "#e1fab8"
+        ]
+      },
+      "void-black": {
+        "role": "neutral",
+        "displayName": "Void Black",
+        "canonical": "#05050a",
+        "oklch": "oklch(12% 0.014 284)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252528",
+          "#414147",
+          "#606068",
+          "#81818a",
+          "#a4a4ac",
+          "#c8c8ce",
+          "#eeeef2"
+        ]
+      },
+      "deep-space-indigo": {
+        "role": "neutral",
+        "displayName": "Deep Space Indigo",
+        "canonical": "#05030f",
+        "oklch": "oklch(11% 0.032 291)",
+        "tonalRamp": [
+          "#0b0b0e",
+          "#25242c",
+          "#42404c",
+          "#615f70",
+          "#827f94",
+          "#a5a3b4",
+          "#c9c7d5",
+          "#eeedf7"
+        ]
+      },
+      "starlight": {
+        "role": "neutral",
+        "displayName": "Starlight",
+        "canonical": "#ecebf4",
+        "oklch": "oklch(94% 0.012 291)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252527",
+          "#424146",
+          "#616067",
+          "#828189",
+          "#a5a4ab",
+          "#c9c8ce",
+          "#eeeef2"
+        ]
+      },
+      "haze-grey": {
+        "role": "neutral",
+        "displayName": "Haze Grey",
+        "canonical": "#8b89a1",
+        "oklch": "oklch(64% 0.036 289)",
+        "tonalRamp": [
+          "#0b0b0f",
+          "#25242c",
+          "#41404d",
+          "#605f71",
+          "#817f97",
+          "#a4a2b6",
+          "#c8c7d7",
+          "#eeedf8"
+        ]
+      },
+      "dust-grey": {
+        "role": "neutral",
+        "displayName": "Dust Grey",
+        "canonical": "#5d5b70",
+        "oklch": "oklch(48% 0.034 289)",
+        "tonalRamp": [
+          "#0b0b0f",
+          "#25242c",
+          "#41404d",
+          "#605f70",
+          "#817f95",
+          "#a4a3b5",
+          "#c8c7d6",
+          "#eeedf8"
+        ]
+      },
+      "ink-on-neon": {
+        "role": "neutral",
+        "displayName": "Ink on Neon",
+        "canonical": "#08080f",
+        "oklch": "oklch(14% 0.016 284)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#242528",
+          "#414147",
+          "#606068",
+          "#81818c",
+          "#a4a4ad",
+          "#c8c8cf",
+          "#eeeef3"
+        ]
+      },
+      "live-green": {
+        "role": "status",
+        "displayName": "Live Green",
+        "canonical": "#3ddc97",
+        "oklch": "oklch(80% 0.164 160)",
+        "tonalRamp": [
+          "#001006",
+          "#002f18",
+          "#00522e",
+          "#007745",
+          "#009e5f",
+          "#4dbe88",
+          "#8eddb3",
+          "#c8fddf"
+        ]
+      },
+      "cue-amber": {
+        "role": "status",
+        "displayName": "Cue Amber",
+        "canonical": "#ffb020",
+        "oklch": "oklch(81% 0.165 75)",
+        "tonalRamp": [
+          "#150800",
+          "#391e00",
+          "#613700",
+          "#8c5200",
+          "#b96f00",
+          "#d59836",
+          "#f0c07d",
+          "#ffe9bc"
+        ]
+      },
+      "clip-red": {
+        "role": "status",
+        "displayName": "Clip Red",
+        "canonical": "#ff4d5e",
+        "oklch": "oklch(68% 0.213 20)",
+        "tonalRamp": [
+          "#1d0103",
+          "#490811",
+          "#7a1422",
+          "#af2235",
+          "#e5344b",
+          "#fd7278",
+          "#ffa6a6",
+          "#ffd7d6"
+        ]
+      },
+      "preview-gold": {
+        "role": "status",
+        "displayName": "Preview Gold",
+        "canonical": "#ffd27a",
+        "oklch": "oklch(88% 0.118 83)",
+        "tonalRamp": [
+          "#110a00",
+          "#312202",
+          "#553e06",
+          "#7c5b0c",
+          "#a47b1b",
+          "#c2a05d",
+          "#e0c694",
+          "#ffecca"
+        ]
+      },
+      "genre-techno": {
+        "role": "secondary",
+        "displayName": "Techno Cyan",
+        "canonical": "#22e0ff",
+        "oklch": "oklch(83% 0.142 213)",
+        "tonalRamp": [
+          "#000f14",
+          "#002c37",
+          "#004d5e",
+          "#007188",
+          "#0096b3",
+          "#36b7cf",
+          "#84d8ea",
+          "#c2faff"
+        ]
+      },
+      "genre-hardtechno": {
+        "role": "secondary",
+        "displayName": "Hard Techno Magenta",
+        "canonical": "#ff2d78",
+        "oklch": "oklch(66% 0.241 7)",
+        "tonalRamp": [
+          "#1e0007",
+          "#4b001c",
+          "#7d0034",
+          "#b4004e",
+          "#eb106a",
+          "#ff6790",
+          "#ff9eb9",
+          "#ffd3e3"
+        ]
+      },
+      "genre-house": {
+        "role": "secondary",
+        "displayName": "House Amber",
+        "canonical": "#ffb020",
+        "oklch": "oklch(81% 0.165 75)",
+        "tonalRamp": [
+          "#150800",
+          "#391e00",
+          "#613700",
+          "#8c5200",
+          "#b96f00",
+          "#d59836",
+          "#f0c07d",
+          "#ffe9bc"
+        ]
+      },
+      "genre-metal": {
+        "role": "secondary",
+        "displayName": "Metal Red",
+        "canonical": "#ff4d5e",
+        "oklch": "oklch(68% 0.213 20)",
+        "tonalRamp": [
+          "#1d0103",
+          "#490811",
+          "#7a1422",
+          "#af2235",
+          "#e5344b",
+          "#fd7278",
+          "#ffa6a6",
+          "#ffd7d6"
+        ]
+      },
+      "genre-rock": {
+        "role": "secondary",
+        "displayName": "Rock Orange",
+        "canonical": "#ff8a3d",
+        "oklch": "oklch(75% 0.167 51)",
+        "tonalRamp": [
+          "#180500",
+          "#401700",
+          "#6c2d00",
+          "#9b4400",
+          "#cc5d00",
+          "#e68a53",
+          "#ffb68d",
+          "#ffe2c5"
+        ]
+      },
+      "genre-dubstep": {
+        "role": "secondary",
+        "displayName": "Dubstep Violet",
+        "canonical": "#a855f7",
+        "oklch": "oklch(63% 0.233 304)",
+        "tonalRamp": [
+          "#11041e",
+          "#30124c",
+          "#54247f",
+          "#7a38b7",
+          "#a24fef",
+          "#bf83ff",
+          "#ddb1ff",
+          "#fcdfff"
+        ]
+      },
+      "genre-dnb": {
+        "role": "secondary",
+        "displayName": "Drum & Bass Green",
+        "canonical": "#3ddc97",
+        "oklch": "oklch(80% 0.164 160)",
+        "tonalRamp": [
+          "#001006",
+          "#002f18",
+          "#00522e",
+          "#007745",
+          "#009e5f",
+          "#4dbe88",
+          "#8eddb3",
+          "#c8fddf"
+        ]
+      },
+      "genre-electro": {
+        "role": "secondary",
+        "displayName": "Electro Lime",
+        "canonical": "#c8ff3d",
+        "oklch": "oklch(93% 0.215 125)",
+        "tonalRamp": [
+          "#070e00",
+          "#1b2c00",
+          "#324c00",
+          "#4b6f00",
+          "#669500",
+          "#8db620",
+          "#b6d876",
+          "#e1fab8"
+        ]
+      },
+      "genre-ambient": {
+        "role": "secondary",
+        "displayName": "Ambient Periwinkle",
+        "canonical": "#7aa2ff",
+        "oklch": "oklch(72% 0.143 265)",
+        "tonalRamp": [
+          "#050a1a",
+          "#162343",
+          "#2a3f72",
+          "#405ea4",
+          "#597ed6",
+          "#82a3ed",
+          "#aec9ff",
+          "#dbefff"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline"
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong"
+      },
+      "console-glass": {
+        "role": "neutral",
+        "displayName": "Console Glass"
+      },
+      "orbital-glass": {
+        "role": "neutral",
+        "displayName": "Orbital Glass"
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Now-playing track title only; gradient text."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Wordmark and overlay heading."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Track titles, genre names."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, artist line, hints."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, panel heads, captions; uppercase tracked."
+      },
+      "readout": {
+        "displayName": "Readout",
+        "purpose": "BPM/key/Camelot/energy meters, cyan."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Clocks, pills, metadata, logs, input text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "console-float",
+        "value": "0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05)",
+        "purpose": "Club panels."
+      },
+      {
+        "name": "orbital-float",
+        "value": "0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06), 0 0 50px rgba(120,90,255,.08)",
+        "purpose": "Space panels."
+      },
+      {
+        "name": "dialog-lift",
+        "value": "0 30px 90px rgba(0,0,0,.7), 0 0 60px rgba(168,85,247,.12)",
+        "purpose": "Production overlay card."
+      },
+      {
+        "name": "magenta-throw",
+        "value": "0 10px 34px rgba(255,45,120,.4)",
+        "purpose": "Play button; softer 0 14px 40px rgba(255,45,120,.3) under Mix it."
+      },
+      {
+        "name": "genre-throw",
+        "value": "0 12px 36px color-mix(in srgb, var(--genre) 35%, transparent)",
+        "purpose": "Instant button and selected genre chip."
+      },
+      {
+        "name": "readout-glow",
+        "value": "0 0 12px rgba(34,224,255,.9)",
+        "purpose": "Slider thumbs, live dots."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px rgba(34,224,255,.1)",
+        "purpose": "Focused fields, with a 50% cyan border."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "transform .08s ease",
+        "purpose": "Button lift/press."
+      },
+      {
+        "name": "state",
+        "value": ".15s",
+        "purpose": "Border, background, shadow and filter changes."
+      },
+      {
+        "name": "rise",
+        "value": "rise .25s ease both",
+        "purpose": "List items entering."
+      },
+      {
+        "name": "theme-fade",
+        "value": "opacity .7s ease",
+        "purpose": "Space scene fading in/out on theme switch."
+      },
+      {
+        "name": "ambient-scene",
+        "value": "18–44s linear/ease-in-out infinite",
+        "purpose": "Orbits, planet drift, starfield; disabled under reduced motion."
+      },
+      {
+        "name": "live-pulse",
+        "value": "1.2–3.2s ease-in-out infinite",
+        "purpose": "Recording, live dot and party glow."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "scene-compact",
+        "value": "900px"
+      },
+      {
+        "name": "grid-stack",
+        "value": "1020px"
+      },
+      {
+        "name": "container-max",
+        "value": "1320px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default hardware button: faint gradient, hairline, shouted label.",
+      "html": "<button class=\"ds-btn\">+ add</button>",
+      "css": ".ds-btn{font-family:var(--sans,system-ui);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:12px 18px;border-radius:12px;cursor:pointer;color:var(--txt,#ecebf4);border:1px solid var(--line-2,rgba(255,255,255,.18));transition:transform .08s ease,border-color .15s,box-shadow .15s,filter .15s;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}.ds-btn:hover{border-color:rgba(255,255,255,.34);transform:translateY(-1px)}.ds-btn:active{transform:scale(.985)}.ds-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(34,224,255,.25);border-color:rgba(34,224,255,.6)}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary actions: flat 3% fill.",
+      "html": "<button class=\"ds-btn-ghost\">demo</button>",
+      "css": ".ds-btn-ghost{font-family:var(--sans,system-ui);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:12px 18px;border-radius:12px;cursor:pointer;color:var(--txt,#ecebf4);border:1px solid var(--line-2,rgba(255,255,255,.18));transition:transform .08s ease,border-color .15s,box-shadow .15s,filter .15s;background:rgba(255,255,255,.03)}.ds-btn-ghost:hover{border-color:rgba(255,255,255,.34);transform:translateY(-1px)}.ds-btn-ghost:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(34,224,255,.25)}"
+    },
+    {
+      "name": "Mix It",
+      "kind": "button",
+      "refersTo": "button-mix",
+      "description": "The primary build action: full-width brand gradient with a magenta throw.",
+      "html": "<button class=\"ds-btn-mix\">◈ mix it</button>",
+      "css": ".ds-btn-mix{font-family:var(--sans,system-ui);width:100%;padding:18px;font-size:13px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;border:none;border-radius:12px;cursor:pointer;color:#08080f;background:linear-gradient(100deg,#ff2d78,#a855f7 52%,#22e0ff);box-shadow:0 14px 40px rgba(255,45,120,.3);transition:filter .15s,box-shadow .15s,transform .08s}.ds-btn-mix:hover{filter:brightness(1.08);box-shadow:0 16px 46px rgba(34,224,255,.3);transform:translateY(-1px)}.ds-btn-mix:focus-visible{outline:2px solid #22e0ff;outline-offset:3px}"
+    },
+    {
+      "name": "Instant Set",
+      "kind": "button",
+      "refersTo": "button-instant",
+      "description": "One-tap genre set; burns in the live genre colour.",
+      "html": "<button class=\"ds-btn-instant\">⚡ instant metal set</button>",
+      "css": ".ds-btn-instant{font-family:var(--sans,system-ui);padding:15px 22px;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;border:none;border-radius:12px;cursor:pointer;color:#08080f;background:linear-gradient(100deg,var(--genre,#ff4d5e),color-mix(in srgb,var(--genre,#ff4d5e) 45%,#fff));box-shadow:0 12px 36px color-mix(in srgb,var(--genre,#ff4d5e) 35%,transparent);transition:filter .15s,transform .08s}.ds-btn-instant:hover{filter:brightness(1.08);transform:translateY(-1px)}.ds-btn-instant:focus-visible{outline:2px solid #fff;outline-offset:3px}"
+    },
+    {
+      "name": "Play",
+      "kind": "button",
+      "refersTo": "button-play",
+      "description": "Round transport play button with a magenta throw.",
+      "html": "<button class=\"ds-btn-play\" aria-label=\"Play\">▶</button>",
+      "css": ".ds-btn-play{width:58px;height:58px;border-radius:50%;border:none;display:grid;place-items:center;font-size:18px;color:#fff;cursor:pointer;background:linear-gradient(140deg,#ff2d78,#a855f7);box-shadow:0 10px 34px rgba(255,45,120,.4);transition:filter .15s,transform .08s}.ds-btn-play:hover{filter:brightness(1.1);transform:translateY(-1px)}.ds-btn-play:focus-visible{outline:2px solid #22e0ff;outline-offset:3px}"
+    },
+    {
+      "name": "Genre Chip",
+      "kind": "chip",
+      "refersTo": "chip-genre",
+      "description": "Genre selector tile; selected state takes the genre colour.",
+      "html": "<div class=\"ds-genres\"><button class=\"ds-genre\" style=\"--g:#22e0ff\"><span class=\"ds-g-icon\">◢</span><span class=\"ds-g-name\">Techno</span><span class=\"ds-g-bpm\">128–142 bpm</span></button><button class=\"ds-genre on\" style=\"--g:#ff4d5e\"><span class=\"ds-g-icon\">🤘</span><span class=\"ds-g-name\">Metal</span><span class=\"ds-g-bpm\">150–180 bpm</span></button></div>",
+      "css": ".ds-genres{display:flex;gap:10px}.ds-genre{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:14px;cursor:pointer;min-width:130px;background:rgba(255,255,255,.03);color:#ecebf4;border:1px solid rgba(255,255,255,.085);font-family:Inter,system-ui,sans-serif;transition:transform .1s ease,border-color .15s,background .15s,box-shadow .15s}.ds-genre:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--g) 55%,transparent)}.ds-genre:focus-visible{outline:none;box-shadow:0 0 0 2px var(--g)}.ds-g-icon{grid-row:span 2;font-size:22px;line-height:1;color:var(--g);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--g) 60%,transparent))}.ds-g-name{font-weight:800;font-size:13px}.ds-g-bpm{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#5d5b70}.ds-genre.on{border-color:var(--g);background:color-mix(in srgb,var(--g) 13%,rgba(255,255,255,.02));box-shadow:0 0 0 1px var(--g),0 10px 30px color-mix(in srgb,var(--g) 26%,transparent)}.ds-genre.on .ds-g-bpm{color:var(--g)}"
+    },
+    {
+      "name": "Segmented Length",
+      "kind": "custom",
+      "refersTo": "input",
+      "description": "Quick / Club / Full songs length switch in a recessed well.",
+      "html": "<div class=\"ds-seg\"><button>Quick<small>~30 s per track</small></button><button class=\"on\">Club<small>~2 min per track</small></button><button>Full songs<small>whole tracks, mixed</small></button></div>",
+      "css": ".ds-seg{display:inline-flex;padding:4px;gap:4px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.085)}.ds-seg button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 14px;border-radius:10px;border:0;cursor:pointer;background:transparent;color:#8b89a1;font:800 11px/1.2 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:background .15s,color .15s}.ds-seg small{font:500 10px/1.2 ui-monospace,Menlo,monospace;letter-spacing:0;text-transform:none;color:#5d5b70}.ds-seg button:hover{color:#ecebf4}.ds-seg button:focus-visible{outline:2px solid #22e0ff;outline-offset:1px}.ds-seg button.on{background:rgba(255,255,255,.09);color:#ecebf4;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.ds-seg button.on small{color:var(--genre,#ff4d5e)}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Recessed mono field with a cyan focus halo.",
+      "html": "<input class=\"ds-input\" placeholder=\"auto\" value=\"\" />",
+      "css": ".ds-input{background:rgba(0,0,0,.35);color:#ecebf4;border:1px solid rgba(255,255,255,.085);border-radius:10px;padding:9px 11px;font-family:ui-monospace,Menlo,monospace;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}.ds-input::placeholder{color:#5d5b70}.ds-input:focus,.ds-input:focus-visible{border-color:rgba(34,224,255,.5);box-shadow:0 0 0 3px rgba(34,224,255,.1)}"
+    },
+    {
+      "name": "Meter",
+      "kind": "card",
+      "refersTo": "meter",
+      "description": "Hardware readout tile: cyan mono number over a tracked caption.",
+      "html": "<div class=\"ds-meters\"><div class=\"ds-meter\"><b>150</b><span>bpm</span></div><div class=\"ds-meter\"><b>2A</b><span>camelot</span></div></div>",
+      "css": ".ds-meters{display:flex;gap:8px}.ds-meter{min-width:74px;padding:10px 12px;border-radius:14px;text-align:center;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.085)}.ds-meter b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:700;color:#22e0ff;letter-spacing:-.02em}.ds-meter span{display:block;margin-top:3px;font-family:Inter,system-ui,sans-serif;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#5d5b70}"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "pill-status",
+      "description": "Mono uppercase status; green/amber/red tints for ready/busy/error.",
+      "html": "<span class=\"ds-pill on\">set ready</span> <span class=\"ds-pill busy\">producing</span>",
+      "css": ".ds-pill{font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.18);color:#8b89a1;background:rgba(255,255,255,.03);white-space:nowrap}.ds-pill.on{color:#3ddc97;border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.08)}.ds-pill.busy{color:#ffb020;border-color:rgba(255,176,32,.4);background:rgba(255,176,32,.08)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Orbital Booth",
+    "overview": "Universal DJ is a DJ booth floating in deep space. A living backdrop (starfield, drifting nebulae, a ringed planet with an astronaut and aliens dancing around it) sits behind frosted glass consoles, and the party stays visible through the controls. The interface is the booth's instrument panel: dark, glassy, lit from inside by magenta, violet and cyan, and alive with the music. The bass drives a pulse (`--pulse`) that makes the booth glow breathe.\n\nGlow and haze carry the mood across the whole page. Panels bloom softly, primary actions burn with gradient neon, and the selected genre tints the studio with its own colour. Inside that atmosphere, everything a DJ reads is precise hardware: uppercase tracked labels, monospaced readouts for BPM, key and time, small radii on inputs, and a tight press response on every control. Two skins share one structure. **Space** (the default) shows the orbital scene through clearer glass; **Club** dims the scene behind denser console glass.\n\nThe system is dense but readable: a booth (now playing, waveform, transport), a studio strip (genre, length, flip), and a two-column working area (crate and set plan) that stacks on phones.",
+    "keyCharacteristics": [
+      "Near-black space backdrop (#05050a) with an animated scene behind translucent glass panels.",
+      "A magenta → violet → cyan gradient is the brand signature, on the mark, the waveform, the Mix button and the seek track.",
+      "Each genre has its own accent (`--genre`) that recolours the studio, the Instant button and the selected chip.",
+      "Uppercase, widely tracked labels in a heavy weight; monospaced numerals for every measurement.",
+      "Glow-rich: coloured blooms, gradient text, pulsing live states.",
+      "Motion is ambient and slow in the scene, and quick (80–150 ms) on controls. All of it switches off under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Three Stage Lights Rule",
+        "body": "Brand surfaces use the magenta → violet → cyan gradient in that order and direction (left to right, or 100–140° diagonal). Never reorder it and never add a fourth stop.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Genre Rule",
+        "body": "Only one genre accent is live at a time, and it lives in `--genre`. Components that react to the genre read the variable; they never hard-code a genre hex.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Means Status Rule",
+        "body": "Green, amber, red and gold are reserved for state (ready, busy, error, preview). Never use them as decoration outside the genre spectrum.",
+        "section": "colors"
+      },
+      {
+        "name": "The Numbers Are Hardware Rule",
+        "body": "Every measurement (BPM, key, time, percent, bar count) is set in the monospace stack. Never set a number in the sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Shouted Label Rule",
+        "body": "Labels are uppercase with at least 0.14em tracking at weight 800. Sentence-case is reserved for content (titles, artists, descriptions, hints).",
+        "section": "typography"
+      },
+      {
+        "name": "The Lit From Within Rule",
+        "body": "Coloured shadows take the colour of the element casting them (magenta under magenta, the genre colour under genre). Grey shadows are only for panel float.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Glass Over Party Rule",
+        "body": "Panels are never opaque. In Space, the scene must stay visible through every panel (fill alpha ≤ 0.4, blur ≤ 3px); in Club, alpha ≤ 0.75.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the space scene visible behind every panel. Glass, not cards.",
+      "**Do** set every number (BPM, key, time, %, bars) in the monospace stack. Readouts are cyan.",
+      "**Do** route any genre-reactive colour through `var(--genre)`.",
+      "**Do** give primary actions (Play, Mix it, Instant set) a gradient fill and a coloured throw shadow of their own colour.",
+      "**Do** keep labels uppercase, heavy (800) and tracked at 0.14–0.3em.",
+      "**Do** honour `prefers-reduced-motion`: the scene, pulses and transitions all stop."
+    ],
+    "donts": [
+      "**Don't** make panels opaque or replace the glass with solid cards.",
+      "**Don't** reorder the magenta → violet → cyan gradient or add stops to it.",
+      "**Don't** use the status colours (green, amber, red, gold) as decoration.",
+      "**Don't** set numerals in the sans or labels in sentence case.",
+      "**Don't** introduce a light theme surface. Both skins are dark (`color-scheme: dark`)."
+    ]
+  }
+}
