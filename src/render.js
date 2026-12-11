@@ -13,7 +13,11 @@ import { encodeWav16 } from './wav.js';
 import { overlapBars } from './setcompiler.js';
 import { buildMasterBus, scheduleBed, wireTrack, trackEnvelope, makeBedBuffer, arcLevelAt } from './mixgraph.js';
 
-export const MAX_SET_SECONDS = 600; // 10 minutes — keeps memory sane in a tab
+export const MAX_SET_SECONDS = 600; // 10 minutes — keeps quick renders light
+// Long sets stream live, so bouncing one to WAV is optional and only happens
+// when the user asks. 20 minutes covers a worst-case Club set; Full sets are
+// truncated to this and the UI says so.
+export const MAX_BOUNCE_SECONDS = 1200;
 
 export function barSeconds(bpm) {
   return 240 / (bpm || 140);
@@ -39,13 +43,14 @@ export const levelAt = arcLevelAt;
 
 export async function renderMix({
   plan, buffers, bedPcm, sampleRate = 44100, onProgress = () => {}, style, flip = 0.7,
+  maxSeconds = MAX_SET_SECONDS,
 }) {
   const Offline = (typeof globalThis !== 'undefined')
     && (globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext);
   if (!Offline) throw new Error('OfflineAudioContext is not available in this browser');
 
   const timeline = buildTimeline(plan);
-  const total = Math.min(timeline.totalSeconds, MAX_SET_SECONDS);
+  const total = Math.min(timeline.totalSeconds, maxSeconds);
   if (!(total > 0.5)) throw new Error('nothing to render — the set is empty');
 
   const sr = sampleRate;
@@ -131,7 +136,9 @@ export function downloadWav(buffer, filename) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  // Long WAVs can still be streaming out of the blob store when the click
+  // returns. Revoking too early aborts the download on some browsers.
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-export default { renderMix, buildTimeline, bufferToWav, mixPeaks, downloadWav, levelAt, MAX_SET_SECONDS };
+export default { renderMix, buildTimeline, bufferToWav, mixPeaks, downloadWav, levelAt, MAX_SET_SECONDS, MAX_BOUNCE_SECONDS };

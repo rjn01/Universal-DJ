@@ -262,7 +262,7 @@
         <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1" disabled aria-label="Seek" />
         <div class="clock"><b id="t-now">0:00</b><span class="dim">/</span><span id="t-total">0:00</span></div>
         <button id="btn-rec" class="btn ghost rec" disabled title="Record what you hear to a file">● rec</button>
-        <button id="btn-wav" class="btn ghost" disabled title="Download the rendered set as WAV (quick sets)">⬇ wav</button>
+        <button id="btn-wav" class="btn ghost" disabled title="Download the set as WAV">⬇ wav</button>
       </div>
     </section>
 
@@ -309,7 +309,7 @@ https://youtu.be/..."></textarea>
         <p id="parse-hint" class="hint"></p>
 
         <div class="drop-zone" id="drop-zone">
-          <input id="file-input" type="file" accept="audio/*" multiple hidden />
+          <input id="file-input" type="file" accept="audio/*" multiple hidden aria-label="Upload audio files" />
           <div class="dz-text">
             <b>drop your own tracks</b>
             <span>your own files always play full length — <span id="lib-count">none yet</span></span>

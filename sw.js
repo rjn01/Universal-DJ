@@ -1,7 +1,7 @@
 // Offline shell for the installed app. The booth (HTML/CSS/JS) is cached so it
 // opens instantly and works on a plane with your own files; music streams and
 // searches always go to the network and are never cached here.
-const VERSION = 'udj-v3-3';
+const VERSION = 'udj-v3-4';
 const SHELL = [
   './', 'index.html', 'css/styles.css', 'manifest.webmanifest',
   'assets/icon-192.png', 'assets/icon-512.png',

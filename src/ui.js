@@ -62,6 +62,7 @@ const state = {
   style: 'techno',
   length: 'club',
   flip: 0.7,
+  renderFlip: 0.7,
   recorder: null,
   recDest: null,
   installPrompt: null,
@@ -486,6 +487,7 @@ async function mixIt() {
     state.plan = result.plan;
     state.recipe = result.recipe;
     state.engine = result.engine;
+    state.renderFlip = state.flip;
     state.mix = result.mix || null;
     state.timeline = result.timeline || buildTimeline(result.plan);
     state.peaks = result.mix ? mixPeaks(result.mix, 1400) : result.peaks;
@@ -722,8 +724,10 @@ function enableTransport(on) {
   els.play.disabled = !on;
   els.stop.disabled = !on;
   els.seek.disabled = !on;
-  els.wav.disabled = !on || state.engine !== 'offline';
-  els.wav.title = state.engine === 'offline' ? 'Download the rendered set as WAV' : 'Long sets stream live — use ● rec to capture them';
+  els.wav.disabled = !on;
+  els.wav.title = state.engine === 'offline'
+    ? 'Download the rendered set as WAV'
+    : 'Bounce this live set to WAV (first 20 minutes) — use ● rec for the whole set';
   els.rec.disabled = !on || typeof MediaRecorder === 'undefined';
   if (on) {
     const dur = state.player.duration;
@@ -888,11 +892,78 @@ async function shareSet() {
   toast(ok ? 'link copied — anyone can re-render this set' : 'could not copy — the URL is in the address bar');
 }
 
-function exportWav() {
-  if (!state.hasSet) return;
+async function exportWav() {
+  if (!state.hasSet || !state.player || state.busy) return;
   const name = `${slug(state.plan?.name || 'universal-dj-set')}.wav`;
-  downloadWav(state.mix, name);
-  toast(`downloading ${name}`);
+
+  // Quick sets are already rendered — download straight away.
+  if (state.mix) {
+    try {
+      downloadWav(state.mix, name);
+      toast(`downloading ${name}`);
+    } catch (err) {
+      console.error(err);
+      toast(`could not download the WAV — ${(err && err.message) || err}`);
+    }
+    return;
+  }
+
+  // Club/Full sets stream live and have no mixdown yet. Bounce one on demand
+  // so the button does what it says instead of sitting there disabled.
+  if (!state.producer || !state.plan) return;
+  if (state.recorder) { toast('stop ● rec before exporting a WAV'); return; }
+  const wasPlaying = !!state.player.playing;
+  if (wasPlaying) state.player.pause();
+
+  state.busy = true;
+  state.cancelRequested = false;
+  els.wav.disabled = true;
+  els.mix.disabled = true;
+  showOverlay('bouncing the set to WAV…');
+  els.ovKicker.textContent = 'exporting wav';
+
+  const progress = (ev) => {
+    if (state.cancelRequested) throw new BuildCancelled();
+    if (ev.phase === 'decode') {
+      const frac = (ev.index + 1) / Math.max(1, ev.total);
+      setProgress(0.04 + frac * 0.36, `reading ${ev.title || 'track'} ${ev.index + 1}/${ev.total}`);
+      logLine(`bounce · ${ev.title || 'track'}`);
+    } else if (ev.phase === 'render') {
+      setProgress(0.4 + (ev.progress || 0) * 0.6, 'rendering the wav…');
+    }
+  };
+
+  try {
+    const buffer = await state.producer.bounce(state.plan, {
+      style: state.plan.style || state.style,
+      flip: Number.isFinite(state.renderFlip) ? state.renderFlip : state.flip,
+      onProgress: progress,
+    });
+    if (state.cancelRequested) throw new BuildCancelled();
+    downloadWav(buffer, name);
+    const full = state.player.duration || 0;
+    const cut = full && buffer.duration + 1.5 < full;
+    setProgress(1, 'wav ready');
+    hideOverlay();
+    toast(cut
+      ? `downloading ${name} — first ${fmtTime(buffer.duration)} (use ● rec for the whole set)`
+      : `downloading ${name}`);
+  } catch (err) {
+    hideOverlay();
+    if (err instanceof BuildCancelled) {
+      toast('wav export cancelled');
+    } else {
+      console.error(err);
+      toast(`could not export WAV — ${(err && err.message) || err}`);
+    }
+  } finally {
+    state.cancelRequested = false;
+    state.busy = false;
+    els.ovClose.disabled = false;
+    els.mix.disabled = state.entries.length === 0;
+    els.wav.disabled = !state.hasSet;
+    if (wasPlaying) setPlaying(state.player.play());
+  }
 }
 
 /* ------------------------------------------------------------------ *
