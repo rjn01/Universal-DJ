@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { activeItems, sourceOffset } from '../src/liveset.js';
 import { fadeValue, trackEnvelope, timelinePeaks, arcLevelAt } from '../src/mixgraph.js';
-import { engineFor, regionPeaks } from '../src/producer.js';
+import { engineFor, regionPeaks, trackRegion } from '../src/producer.js';
 import { fullScore, findFullLength, FULL_MATCH_MIN } from '../src/resolve.js';
 
 const timeline = {
@@ -65,6 +65,22 @@ test('regionPeaks slices the played part', () => {
   const r = regionPeaks(peaks, 200, 50, 100);
   assert.equal(r.length, 50);
   assert.equal(r[0], 0.25);
+});
+
+test('trackRegion maps the planned bars onto the source file', () => {
+  const plan = { bpm: 120 };              // one bar = 2 s
+  const tr = { bars: 8, warp: 1, inSec: 10 };
+  const full = trackRegion(plan, tr, 200);
+  assert.equal(full.startSec, 10);
+  assert.ok(Math.abs(full.lengthSec - 16.4) < 1e-9); // 8 bars + 0.4 s tail
+
+  const short = trackRegion(plan, tr, 20); // only 10 s left after the in-point
+  assert.equal(short.startSec, 10);
+  assert.equal(short.lengthSec, 10);
+
+  const tiny = trackRegion(plan, tr, 5);   // in-point clamps before the end
+  assert.equal(tiny.startSec, 4.5);
+  assert.equal(tiny.lengthSec, 0.5);
 });
 
 test('fullScore accepts remixes that credit the artist in the title, rejects same-name songs', () => {

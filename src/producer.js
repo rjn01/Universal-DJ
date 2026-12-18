@@ -4,13 +4,12 @@
 import { resolveEntry } from './resolve.js';
 import { analyzeChannel, computePeaks } from './analyze.js';
 import { compileSet } from './setcompiler.js';
-import { renderMix } from './render.js';
+import { renderMix, buildTimeline, MAX_BOUNCE_SECONDS } from './render.js';
 import { renderBed } from './techno.js';
 import { resolveAudioSource, genTrack } from './api.js';
 import { hash31 } from './synth.js';
 import { compact } from './recipe.js';
 import { NOTE_NAMES } from './camelot.js';
-import { buildTimeline } from './render.js';
 import { timelinePeaks } from './mixgraph.js';
 import { encodeWav16 } from './wav.js';
 
@@ -47,6 +46,16 @@ export function sliceBuffer(ctx, buffer, startSec, lengthSec) {
     out.copyToChannel(buffer.getChannelData(c).subarray(start, start + length), c);
   }
   return out;
+}
+
+// The slice of a source file a plan track actually plays. Pure, so the offline
+// render and the on-demand WAV bounce always cut the same region.
+export function trackRegion(plan, tr, duration) {
+  const barSec = 240 / (plan.bpm || 140);
+  const needSec = (tr.bars || 16) * barSec * (tr.warp || 1) + 0.4;
+  const startSec = Math.max(0, Math.min(tr.inSec || 0, Math.max(0, duration - 0.5)));
+  const lengthSec = Math.max(0.1, Math.min(needSec, duration - startSec));
+  return { startSec, lengthSec };
 }
 
 // Techno bass root that follows the set's key, in a usable sub range.
@@ -103,6 +112,58 @@ export class SetProducer {
       return { url: URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })), owned: true };
     }
     return null;
+  }
+
+  // Render a live (streamed) set to one AudioBuffer on demand, so the WAV
+  // button also works for Club/Full sets. The compressed sources are still in
+  // the cache; decode one song at a time, slice what the plan plays, release
+  // the full buffer before moving on. Peak memory stays one song + the mixdown.
+  async bounce(plan, { style, flip = 0.7, onProgress = () => {} } = {}) {
+    if (!plan || !plan.tracks || !plan.tracks.length) throw new Error('nothing to export');
+    const timeline = buildTimeline(plan);
+    const seconds = Math.min(timeline.totalSeconds, MAX_BOUNCE_SECONDS);
+    // Long bounces trade some top end for memory. A 20-minute stereo mixdown is
+    // still ~200 MB at 22.05 kHz, versus ~1.3 GB at 44.1 kHz.
+    const sampleRate = seconds > 900 ? 22050 : seconds > 400 ? 32000 : 44100;
+
+    const buffers = new Map();
+    for (let i = 0; i < plan.tracks.length; i++) {
+      const tr = plan.tracks[i];
+      onProgress({ phase: 'decode', index: i, total: plan.tracks.length, title: tr.title });
+      const src = this.cache.get(tr.id);
+      if (!src) continue;
+      let buffer;
+      if (src.pcm) buffer = pcmToBuffer(this.ctx, src.pcm);
+      else if (src.blob) buffer = await this.ctx.decodeAudioData(await src.blob.arrayBuffer());
+      else continue;
+      const { startSec, lengthSec } = trackRegion(plan, tr, buffer.duration);
+      buffers.set(tr.id, sliceBuffer(this.ctx, buffer, startSec, lengthSec));
+    }
+    if (!buffers.size) throw new Error('the audio for this set is gone — mix it again first');
+
+    const firstKey = plan.tracks[0] ? plan.tracks[0].key : 'A';
+    const bedPcm = renderBed({
+      sr: BED_SAMPLE_RATE,
+      bpm: plan.bpm,
+      bars: 8,
+      energy: 1,
+      kit: plan.kit,
+      groove: plan.groove,
+      seed: 7,
+      root: rootForNote(firstKey),
+    });
+
+    const { buffer } = await renderMix({
+      plan,
+      buffers,
+      bedPcm,
+      sampleRate,
+      style: style || plan.style || 'techno',
+      flip,
+      maxSeconds: MAX_BOUNCE_SECONDS,
+      onProgress: (p) => onProgress({ phase: 'render', progress: p }),
+    });
+    return buffer;
   }
 
   // entries: parsed playlist entries. opts: { bpm, shape, kit, style, name }
@@ -213,15 +274,11 @@ export class SetProducer {
     }
 
     // 4 — slice just the part we play, then drop the full buffers --------
-    const barSec = 240 / plan.bpm;
     const buffers = new Map();
     for (const tr of plan.tracks) {
       const source = findSource(tr, plan.tracks.indexOf(tr));
       if (!source || !source.buffer) continue;
-      const needSec = tr.bars * barSec * (tr.warp || 1) + 0.4;
-      const startSec = Math.max(0, Math.min(tr.inSec || 0, source.buffer.duration - 0.5));
-      const available = source.buffer.duration - startSec;
-      const lengthSec = Math.min(needSec, available);
+      const { startSec, lengthSec } = trackRegion(plan, tr, source.buffer.duration);
       buffers.set(tr.id, sliceBuffer(this.ctx, source.buffer, startSec, lengthSec));
       source.buffer = null; // release the full track
     }

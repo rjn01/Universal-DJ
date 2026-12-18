@@ -32,12 +32,12 @@ Genre flip, one-tap instant sets and the free in-browser model are real capabili
 ## Operating Context
 
 - Input arrives as pasted tracklists (copied from Spotify, YouTube, comments, OCR), Spotify/YouTube track links (title read via oEmbed), dropped local audio files, or an instant-set tap that pulls trending tracks for the genre from Audius.
-- Output is played in the page (the booth: now playing, waveform, transport), optionally recorded to a file or exported as WAV (quick sets), and shared as a URL that encodes the set recipe, not audio.
+- Output is played in the page (the booth: now playing, waveform, transport), optionally recorded to a file or exported as WAV (Quick sets download instantly; Club/Full sets bounce on demand, up to 20 minutes), and shared as a URL that encodes the set recipe, not audio.
 - Used on desktop and phones; installable as a PWA; lock-screen media controls and arrow-key track skipping are supported.
 
 ## Capabilities and Constraints
 
-- Set lengths: **Quick** (~30 s per track, rendered offline, WAV export), **Club** (~2 min per track) and **Full songs** (whole tracks); Club and Full stream live from compressed audio so long sets don't exhaust memory.
+- Set lengths: **Quick** (~30 s per track, rendered offline, instant WAV), **Club** (~2 min per track) and **Full songs** (whole tracks); Club and Full stream live from compressed audio so long sets don't exhaust memory, and can be bounced to WAV on demand (first 20 minutes) or recorded in full with ● rec.
 - Audio sources, in order: the user's own files → full-length artist-licensed streams (Audius, key-less; Jamendo when the user supplies a client id) → 30-second iTunes previews → a built-in synth fallback, so a set always plays.
 - A synthesised drum/bass bed per genre (groove, kit, tempo pocket) plays under the songs; a "flip" amount controls how strongly genre effects colour the songs themselves.
 - Analysis (BPM, key, energy) runs in the browser; a shared set link re-renders from whatever audio the opener can legally access.

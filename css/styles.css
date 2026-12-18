@@ -676,7 +676,8 @@ main[data-phase="empty"] .t-live { visibility: hidden; }
 main[data-phase="empty"] #np-title { font-size: clamp(52px, 9vw, 128px); }
 main[data-phase="empty"] .ticket-body { padding-bottom: clamp(26px, 4vw, 52px); }
 main[data-phase="empty"] .stub-btn { padding: clamp(22px, 3vw, 34px) 12px; }
-main[data-phase="empty"] .stub-what { font-size: var(--s-2); }
+/* long scene + genre names ("Bollywood Drum & Bass") must fit the stub */
+main[data-phase="empty"] .stub-what { font-size: clamp(20px, 1.9vw, 28px); line-height: 1.05; overflow-wrap: break-word; hyphens: none; }
 
 /* ---------- once you're in: stamp and a small "another set" button share the stub ---------- */
 main[data-phase="set"] .ticket-stub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
@@ -738,3 +739,133 @@ main[data-phase="set"] .stub-btn::before {
 
 /* torn stubs: keep the text clear of the ragged edge */
 .plan-item.past .pi-body { padding-left: 14px; }
+
+/* =========================================================================
+   HOW IT WORKS — an usher walks you through the door
+   ========================================================================= */
+.door-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.guide-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 12px 8px 10px; border-radius: 3px; cursor: pointer;
+  font: 800 var(--s-5)/1 var(--display); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--ink); background: linear-gradient(180deg, var(--brass-hi), var(--brass));
+  border: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 10px rgba(8, 1, 3, .35);
+  transition: filter .15s, transform .08s;
+}
+.guide-btn:hover { filter: brightness(1.07); }
+.guide-btn:active { transform: translateY(1px); }
+/* first visit: a UV dot until the walk has been opened once */
+.guide-btn.is-new::after {
+  content: ""; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--uv); box-shadow: 0 0 0 2px var(--velvet-deep);
+  animation: guide-ping 1.6s var(--ease-out) infinite;
+}
+@keyframes guide-ping {
+  0% { box-shadow: 0 0 0 2px var(--velvet-deep), 0 0 0 2px rgba(255, 77, 141, .6); }
+  100% { box-shadow: 0 0 0 2px var(--velvet-deep), 0 0 0 12px rgba(255, 77, 141, 0); }
+}
+
+.guide { position: fixed; inset: 0; z-index: 70; }
+/* the spotlight: everything outside the hole is dimmed velvet */
+.guide-spot {
+  position: fixed; border-radius: 8px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--brass-hi), 0 0 0 9999px rgba(20, 3, 7, .78);
+  transition: top .35s var(--ease-out), left .35s var(--ease-out), width .35s var(--ease-out), height .35s var(--ease-out);
+}
+.guide::before { content: ""; position: fixed; inset: 0; } /* catches stray clicks */
+
+/* the usher's pointer: a brass arrow that nudges toward the control */
+.guide-pointer {
+  position: fixed; left: var(--px); top: var(--py); width: 48px; height: 24px; margin: -12px 0 0 -48px;
+  color: var(--brass-hi); pointer-events: none; transform-origin: 100% 50%;
+  transform: rotate(var(--angle)); filter: drop-shadow(0 2px 4px rgba(8, 1, 3, .6));
+  opacity: 0; transition: opacity .2s;
+}
+.guide.settled .guide-pointer { opacity: 1; }
+.guide-pointer svg { display: block; animation: guide-nudge 1.1s var(--ease-out) infinite; }
+@keyframes guide-nudge { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(0); } }
+
+/* the card is a small ticket stub */
+.guide-card {
+  position: fixed; width: min(340px, calc(100vw - 24px)); padding: 18px 20px 16px 30px;
+  color: var(--ink); background: var(--stock); border-radius: 6px;
+  box-shadow: 0 22px 50px rgba(8, 1, 3, .6);
+  transition: top .35s var(--ease-out), left .35s var(--ease-out);
+}
+.guide-card::before {
+  content: ""; position: absolute; left: 14px; top: 10px; bottom: 10px; width: 2px;
+  background: radial-gradient(circle, rgba(20, 16, 18, .35) 1.2px, transparent 1.6px) 0 0 / 2px 8px repeat-y;
+}
+.guide-count {
+  margin: 0 0 8px; display: flex; justify-content: space-between; gap: 10px;
+  font: 800 var(--s-5)/1 var(--display); letter-spacing: .18em; text-transform: uppercase; color: #8a2a3a;
+}
+.guide-count b { color: var(--ink-2); font-variant-numeric: tabular-nums; letter-spacing: .1em; }
+.guide-title { margin: 0; font: 900 var(--s-2)/1 var(--display); text-transform: uppercase; color: var(--ink); }
+.guide-body { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.guide-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.guide-nav { display: flex; gap: 8px; }
+.guide-actions button {
+  font: 800 var(--s-5)/1 var(--display); letter-spacing: .16em; text-transform: uppercase;
+  padding: 10px 14px; border-radius: 3px; cursor: pointer; border: 1px solid rgba(20, 16, 18, .3);
+  color: var(--ink); background: transparent;
+}
+.guide-actions button:disabled { opacity: .35; cursor: default; }
+.guide-actions .guide-skip { border-color: transparent; padding-left: 0; color: var(--ink-2); }
+.guide-actions .guide-next { color: var(--ink); border: 0; background: linear-gradient(180deg, var(--brass-hi), var(--brass)); }
+.guide-actions button:focus-visible { box-shadow: 0 0 0 2px var(--stock), 0 0 0 4px var(--ink); }
+
+@media (max-width: 720px) {
+  .guide-btn-label { display: none; }
+  .guide-btn { padding: 8px; }
+  .door-left { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-pointer svg, .guide-btn.is-new::after { animation: none; }
+}
+
+/* =========================================================================
+   WHILE A SET PLAYS — what is playing stays lit, everything else steps back
+   ========================================================================= */
+html.is-playing .genre:not(.is-live) { opacity: .34; filter: saturate(.2) brightness(.7); transform: none; box-shadow: none; }
+html.is-playing .genre.on:not(.is-live) { opacity: .6; }          /* your next pick, still readable */
+html.is-playing .genre:not(.is-live):hover,
+html.is-playing .genre:not(.is-live):focus-visible { opacity: .9; filter: saturate(.8); }
+html.is-playing .genre.is-live { filter: none; opacity: 1; }
+/* a UV "on air" dot in the live band's snap tab */
+.genre.is-live::after {
+  content: ""; position: absolute; left: 11px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+  background: var(--uv); box-shadow: 0 0 calc(4px + var(--pulse) * 10px) rgba(255, 77, 141, .9);
+  opacity: 0; transition: opacity .3s;
+}
+html.is-playing .genre.is-live::after { opacity: 1; }
+
+html.is-playing .seg[data-live] button:not(.is-live) { opacity: .38; }
+html.is-playing .seg[data-live] button:not(.is-live):hover,
+html.is-playing .seg[data-live] button:not(.is-live):focus-visible { opacity: .9; }
+.genre, .seg button { transition: opacity .35s var(--ease-out), filter .35s var(--ease-out), transform .25s var(--ease-out), box-shadow .2s, background .15s, color .15s; }
+
+/* =========================================================================
+   STUB SECURITY PRINT — guilloché in brass and the genre colour, a barcode
+   from the ticket number. The engraving catches light on the kick.
+   ========================================================================= */
+.guilloche {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+  opacity: calc(.78 + var(--pulse) * .22);
+}
+.guilloche path { fill: none; stroke-width: .8; vector-effect: non-scaling-stroke; }
+.guilloche .g-frame { fill: none; stroke: var(--ink); stroke-width: .8; opacity: .28; vector-effect: non-scaling-stroke; }
+.guilloche .g-brass { stroke: #a98232; opacity: .7; }
+.guilloche .g-genre { stroke: color-mix(in srgb, var(--genre) 75%, var(--ink)); opacity: .8; }
+.guilloche .g-barcode rect { fill: var(--ink); }
+.ticket-stub > :not(.guilloche) { position: relative; z-index: 1; }
+/* the button and stamp sit on a clear panel so the print never fights the type */
+.stub-btn { box-shadow: 0 0 0 6px var(--stock), 0 10px 22px rgba(20, 16, 18, .28), 0 0 0 calc(6px + var(--pulse) * 5px) color-mix(in srgb, var(--genre) 30%, transparent); }
+.stub-btn.is-quiet { background: var(--stock); }
+main[data-phase="set"] .uv-stamp span { background: var(--stock); }
+main[data-phase="empty"] .ticket-stub { padding-bottom: 64px; }
+@media (max-width: 720px) {
+  main[data-phase="empty"] .ticket-stub { padding: 16px 60px 16px 16px; }
+  main[data-phase="set"] .ticket-stub { padding-right: 60px; }
+}
+@media (prefers-reduced-motion: reduce) { .guilloche { opacity: .85; } }

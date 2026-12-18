@@ -16,6 +16,8 @@ import { STYLES, getRig } from './config.js';
 import { LENGTHS, LENGTH_NAMES } from './setcompiler.js';
 import { instantCrate, SCENES, SCENE_NAMES } from './audius.js';
 import { isShortcutTarget } from './keys.js';
+import { Guide } from './guide.js';
+import { mountGuilloche } from './guilloche.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -78,8 +80,11 @@ const state = {
   hasSet: false,
   style: 'techno',
   scene: 'global',
+  live: null,          // { style, length, scene } of the set that is loaded
+  pendingScene: null,  // scene an instant set was built from
   length: 'club',
   flip: 0.7,
+  renderFlip: 0.7,
   recorder: null,
   recDest: null,
   installPrompt: null,
@@ -125,6 +130,7 @@ const els = {
   flip: $('#opt-flip'),
   flipVal: $('#flip-val'),
   instant: $('#btn-instant'),
+  guide: $('#btn-guide'),
   sceneSeg: $('#opt-scene'),
   ticket: $('#ticket'),
   serial: $('#t-serial'),
@@ -505,12 +511,17 @@ async function mixIt() {
     state.plan = result.plan;
     state.recipe = result.recipe;
     state.engine = result.engine;
+    state.renderFlip = state.flip;
     state.mix = result.mix || null;
     state.timeline = result.timeline || buildTimeline(result.plan);
     state.peaks = result.mix ? mixPeaks(result.mix, 1400) : result.peaks;
     state.currentIdx = -1;
     state.hasSet = true;
+    state.live = { style: state.style, length: state.length, scene: state.pendingScene };
+    state.pendingScene = null;
+    markLive();
     els.serial.textContent = ticketSerial(result.recipe);
+    if (state.print) state.print.setCode(els.serial.textContent);
     placeSections('set');
 
     if (result.engine === 'live') {
@@ -729,8 +740,10 @@ function enableTransport(on) {
   els.play.disabled = !on;
   els.stop.disabled = !on;
   els.seek.disabled = !on;
-  els.wav.disabled = !on || state.engine !== 'offline';
-  els.wav.title = state.engine === 'offline' ? 'Download the rendered set as WAV' : 'Long sets stream live — use ● rec to capture them';
+  els.wav.disabled = !on;
+  els.wav.title = state.engine === 'offline'
+    ? 'Download the rendered set as WAV'
+    : 'Bounce this live set to WAV (first 20 minutes) — use ● rec for the whole set';
   els.rec.disabled = !on || typeof MediaRecorder === 'undefined';
   if (on) {
     const dur = state.player.duration;
@@ -742,6 +755,46 @@ function setPlaying(on) {
   els.play.innerHTML = on ? ICONS.pause : ICONS.play;
   els.play.setAttribute('aria-label', on ? 'Pause' : 'Play');
   els.booth.classList.toggle('playing', on);
+  // while music plays, everything that is not part of it steps back
+  document.documentElement.classList.toggle('is-playing', !!on);
+  markLive();
+}
+
+// Mark the wristband, length and scene the loaded set was built with.
+function markLive() {
+  const live = state.live;
+  const mark = (container, attr, value) => {
+    container.toggleAttribute('data-live', value != null);
+    container.querySelectorAll(`[${attr}]`).forEach((b) => {
+      const on = value != null && b.getAttribute(attr) === value;
+      b.classList.toggle('is-live', on);
+      if (on) b.setAttribute('aria-description', 'playing now');
+      else b.removeAttribute('aria-description');
+    });
+  };
+  mark(els.genres, 'data-genre', live && live.style);
+  mark(els.lengthSeg, 'data-len', live && live.length);
+  mark(els.sceneSeg, 'data-scene', live && live.scene);
+}
+
+// The walk: one step per control a first-time visitor needs.
+const GUIDE_STEPS = [
+  { target: '#btn-instant', title: 'Tear the stub', body: 'One tap pulls trending full-length tracks for your wristband and scene, and mixes them into a set.' },
+  { target: '#opt-scene', title: 'Pick a scene', body: 'Global plays anything. Bollywood pulls Hindi and Punjabi tracks, Latin pulls Spanish and reggaeton.' },
+  { target: '#genre-chips', title: 'Choose a wristband', body: 'Every song is rebuilt in this genre: its drums, its tempo and its effects.' },
+  { target: '#opt-length', title: 'Set the length', body: 'Quick plays about 30 seconds of each track, Club about 2 minutes, Full songs the whole track.' },
+  { target: '.flip', title: 'Flip amount', body: 'How hard the genre effects bite into the songs. At 0% the songs stay clean and only the drums change.' },
+  { target: '#crate-panel', title: 'Or bring your own list', body: 'Paste song names or Spotify and YouTube links, or drop your own audio files, then press Mix the list.' },
+  { target: '#plan-panel', title: "Tonight's run", body: 'Each track becomes a ticket stub with the reason for its transition. Played stubs tear off as the set goes.' },
+  { target: '.transport', title: 'Play, record, export', body: 'Space plays and pauses, the arrow keys skip tracks. Rec saves what you hear to a file.' },
+  { target: '#btn-share', title: 'Share the night', body: 'Copy a link that rebuilds this set on any device. No account, nothing uploaded.' },
+];
+
+const GUIDE_SEEN = 'udj:guide-seen';
+function openGuide() {
+  try { localStorage.setItem(GUIDE_SEEN, '1'); } catch { /* private mode */ }
+  els.guide.classList.remove('is-new');
+  new Guide(GUIDE_STEPS).start();
 }
 
 function updateHeader(track) {
@@ -896,11 +949,78 @@ async function shareSet() {
   toast(ok ? 'link copied — anyone can re-render this set' : 'could not copy — the URL is in the address bar');
 }
 
-function exportWav() {
-  if (!state.hasSet) return;
+async function exportWav() {
+  if (!state.hasSet || !state.player || state.busy) return;
   const name = `${slug(state.plan?.name || 'universal-dj-set')}.wav`;
-  downloadWav(state.mix, name);
-  toast(`downloading ${name}`);
+
+  // Quick sets are already rendered — download straight away.
+  if (state.mix) {
+    try {
+      downloadWav(state.mix, name);
+      toast(`downloading ${name}`);
+    } catch (err) {
+      console.error(err);
+      toast(`could not download the WAV — ${(err && err.message) || err}`);
+    }
+    return;
+  }
+
+  // Club/Full sets stream live and have no mixdown yet. Bounce one on demand
+  // so the button does what it says instead of sitting there disabled.
+  if (!state.producer || !state.plan) return;
+  if (state.recorder) { toast('stop ● rec before exporting a WAV'); return; }
+  const wasPlaying = !!state.player.playing;
+  if (wasPlaying) state.player.pause();
+
+  state.busy = true;
+  state.cancelRequested = false;
+  els.wav.disabled = true;
+  els.mix.disabled = true;
+  showOverlay('bouncing the set to WAV…');
+  els.ovKicker.textContent = 'exporting wav';
+
+  const progress = (ev) => {
+    if (state.cancelRequested) throw new BuildCancelled();
+    if (ev.phase === 'decode') {
+      const frac = (ev.index + 1) / Math.max(1, ev.total);
+      setProgress(0.04 + frac * 0.36, `reading ${ev.title || 'track'} ${ev.index + 1}/${ev.total}`);
+      logLine(`bounce · ${ev.title || 'track'}`);
+    } else if (ev.phase === 'render') {
+      setProgress(0.4 + (ev.progress || 0) * 0.6, 'rendering the wav…');
+    }
+  };
+
+  try {
+    const buffer = await state.producer.bounce(state.plan, {
+      style: state.plan.style || state.style,
+      flip: Number.isFinite(state.renderFlip) ? state.renderFlip : state.flip,
+      onProgress: progress,
+    });
+    if (state.cancelRequested) throw new BuildCancelled();
+    downloadWav(buffer, name);
+    const full = state.player.duration || 0;
+    const cut = full && buffer.duration + 1.5 < full;
+    setProgress(1, 'wav ready');
+    hideOverlay();
+    toast(cut
+      ? `downloading ${name} — first ${fmtTime(buffer.duration)} (use ● rec for the whole set)`
+      : `downloading ${name}`);
+  } catch (err) {
+    hideOverlay();
+    if (err instanceof BuildCancelled) {
+      toast('wav export cancelled');
+    } else {
+      console.error(err);
+      toast(`could not export WAV — ${(err && err.message) || err}`);
+    }
+  } finally {
+    state.cancelRequested = false;
+    state.busy = false;
+    els.ovClose.disabled = false;
+    els.mix.disabled = state.entries.length === 0;
+    els.wav.disabled = !state.hasSet;
+    if (wasPlaying) setPlaying(state.player.play());
+  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -984,6 +1104,7 @@ async function instantSet() {
   toast(`digging through trending ${label}…`);
   try {
     els.ticket.classList.add('tearing');
+    state.pendingScene = state.scene;
     const opts = { count: 8, range: getRig(state.style).range, scene: state.scene };
     let tracks = await instantCrate(state.style, opts);
     if (tracks.length < 2) {
@@ -1341,6 +1462,9 @@ function wire() {
     if (b) setScene(b.dataset.scene);
   });
   installPointerFoil();
+  state.print = mountGuilloche(document.querySelector('#ticket-stub'));
+  els.guide.addEventListener('click', openGuide);
+  try { if (!localStorage.getItem(GUIDE_SEEN)) els.guide.classList.add('is-new'); } catch { /* fine */ }
   els.genres.addEventListener('click', (e) => {
     const b = e.target.closest('[data-genre]');
     if (b) setGenre(b.dataset.genre);
