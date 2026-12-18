@@ -16,6 +16,8 @@ import { STYLES, getRig } from './config.js';
 import { LENGTHS, LENGTH_NAMES } from './setcompiler.js';
 import { instantCrate, SCENES, SCENE_NAMES } from './audius.js';
 import { isShortcutTarget } from './keys.js';
+import { Guide } from './guide.js';
+import { mountGuilloche } from './guilloche.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -78,6 +80,8 @@ const state = {
   hasSet: false,
   style: 'techno',
   scene: 'global',
+  live: null,          // { style, length, scene } of the set that is loaded
+  pendingScene: null,  // scene an instant set was built from
   length: 'club',
   flip: 0.7,
   renderFlip: 0.7,
@@ -126,6 +130,7 @@ const els = {
   flip: $('#opt-flip'),
   flipVal: $('#flip-val'),
   instant: $('#btn-instant'),
+  guide: $('#btn-guide'),
   sceneSeg: $('#opt-scene'),
   ticket: $('#ticket'),
   serial: $('#t-serial'),
@@ -512,7 +517,11 @@ async function mixIt() {
     state.peaks = result.mix ? mixPeaks(result.mix, 1400) : result.peaks;
     state.currentIdx = -1;
     state.hasSet = true;
+    state.live = { style: state.style, length: state.length, scene: state.pendingScene };
+    state.pendingScene = null;
+    markLive();
     els.serial.textContent = ticketSerial(result.recipe);
+    if (state.print) state.print.setCode(els.serial.textContent);
     placeSections('set');
 
     if (result.engine === 'live') {
@@ -746,6 +755,46 @@ function setPlaying(on) {
   els.play.innerHTML = on ? ICONS.pause : ICONS.play;
   els.play.setAttribute('aria-label', on ? 'Pause' : 'Play');
   els.booth.classList.toggle('playing', on);
+  // while music plays, everything that is not part of it steps back
+  document.documentElement.classList.toggle('is-playing', !!on);
+  markLive();
+}
+
+// Mark the wristband, length and scene the loaded set was built with.
+function markLive() {
+  const live = state.live;
+  const mark = (container, attr, value) => {
+    container.toggleAttribute('data-live', value != null);
+    container.querySelectorAll(`[${attr}]`).forEach((b) => {
+      const on = value != null && b.getAttribute(attr) === value;
+      b.classList.toggle('is-live', on);
+      if (on) b.setAttribute('aria-description', 'playing now');
+      else b.removeAttribute('aria-description');
+    });
+  };
+  mark(els.genres, 'data-genre', live && live.style);
+  mark(els.lengthSeg, 'data-len', live && live.length);
+  mark(els.sceneSeg, 'data-scene', live && live.scene);
+}
+
+// The walk: one step per control a first-time visitor needs.
+const GUIDE_STEPS = [
+  { target: '#btn-instant', title: 'Tear the stub', body: 'One tap pulls trending full-length tracks for your wristband and scene, and mixes them into a set.' },
+  { target: '#opt-scene', title: 'Pick a scene', body: 'Global plays anything. Bollywood pulls Hindi and Punjabi tracks, Latin pulls Spanish and reggaeton.' },
+  { target: '#genre-chips', title: 'Choose a wristband', body: 'Every song is rebuilt in this genre: its drums, its tempo and its effects.' },
+  { target: '#opt-length', title: 'Set the length', body: 'Quick plays about 30 seconds of each track, Club about 2 minutes, Full songs the whole track.' },
+  { target: '.flip', title: 'Flip amount', body: 'How hard the genre effects bite into the songs. At 0% the songs stay clean and only the drums change.' },
+  { target: '#crate-panel', title: 'Or bring your own list', body: 'Paste song names or Spotify and YouTube links, or drop your own audio files, then press Mix the list.' },
+  { target: '#plan-panel', title: "Tonight's run", body: 'Each track becomes a ticket stub with the reason for its transition. Played stubs tear off as the set goes.' },
+  { target: '.transport', title: 'Play, record, export', body: 'Space plays and pauses, the arrow keys skip tracks. Rec saves what you hear to a file.' },
+  { target: '#btn-share', title: 'Share the night', body: 'Copy a link that rebuilds this set on any device. No account, nothing uploaded.' },
+];
+
+const GUIDE_SEEN = 'udj:guide-seen';
+function openGuide() {
+  try { localStorage.setItem(GUIDE_SEEN, '1'); } catch { /* private mode */ }
+  els.guide.classList.remove('is-new');
+  new Guide(GUIDE_STEPS).start();
 }
 
 function updateHeader(track) {
@@ -1055,6 +1104,7 @@ async function instantSet() {
   toast(`digging through trending ${label}…`);
   try {
     els.ticket.classList.add('tearing');
+    state.pendingScene = state.scene;
     const opts = { count: 8, range: getRig(state.style).range, scene: state.scene };
     let tracks = await instantCrate(state.style, opts);
     if (tracks.length < 2) {
@@ -1412,6 +1462,9 @@ function wire() {
     if (b) setScene(b.dataset.scene);
   });
   installPointerFoil();
+  state.print = mountGuilloche(document.querySelector('#ticket-stub'));
+  els.guide.addEventListener('click', openGuide);
+  try { if (!localStorage.getItem(GUIDE_SEEN)) els.guide.classList.add('is-new'); } catch { /* fine */ }
   els.genres.addEventListener('click', (e) => {
     const b = e.target.closest('[data-genre]');
     if (b) setGenre(b.dataset.genre);
