@@ -1,367 +1,208 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="space">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <meta name="description" content="Any song, any genre, full length. Universal DJ turns a playlist — or one tap — into a beat-matched techno, metal, house, dubstep or drum & bass set, right in your browser." />
-  <meta name="theme-color" content="#05050a" />
+  <meta name="description" content="Any song, any genre, full length. Universal DJ turns a playlist, a genre or a scene (Global, Bollywood, Latin) into a beat-matched DJ set, right in your browser." />
+  <meta name="theme-color" content="#3a0d14" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <meta property="og:title" content="Universal DJ — any song, any genre" />
   <meta property="og:description" content="Paste a playlist or tap a genre. Get a full-length, beat-matched DJ set in seconds. Free, in your browser." />
   <meta property="og:image" content="assets/icon-512.png" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◢</text></svg>" />
+  <link rel="icon" href="assets/icon-192.png" />
+  <link rel="preload" href="assets/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin />
   <title>Universal DJ — any song, any genre</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="space-stage" class="space-stage" aria-hidden="true">
-    <div class="stars"></div>
-    <div class="nebula n1" aria-hidden="true"></div>
-    <div class="nebula n2" aria-hidden="true"></div>
-    <div class="nebula n3" aria-hidden="true"></div>
-    <svg class="space-defs" width="0" height="0" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="g-suit" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffffff"/>
-          <stop offset=".55" stop-color="#dde3ee"/>
-          <stop offset="1" stop-color="#a7b0c2"/>
-        </linearGradient>
-        <linearGradient id="g-suitShade" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#b7bfd0"/>
-          <stop offset="1" stop-color="#7b8497"/>
-        </linearGradient>
-        <radialGradient id="g-visor" cx="38%" cy="30%" r="82%">
-          <stop offset="0" stop-color="#e2fcff"/>
-          <stop offset=".35" stop-color="#2f7a9c"/>
-          <stop offset=".7" stop-color="#123247"/>
-          <stop offset="1" stop-color="#050c12"/>
-        </radialGradient>
-        <radialGradient id="g-helmet" cx="34%" cy="28%" r="78%">
-          <stop offset="0" stop-color="#ffffff"/>
-          <stop offset=".72" stop-color="#e3e8f1"/>
-          <stop offset="1" stop-color="#aab3c4"/>
-        </radialGradient>
-        <linearGradient id="g-pack" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#cfd6e2"/>
-          <stop offset="1" stop-color="#858e9f"/>
-        </linearGradient>
-        <linearGradient id="g-metal" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#b9c0cf"/>
-          <stop offset="1" stop-color="#69707f"/>
-        </linearGradient>
-        <radialGradient id="g-grey" cx="36%" cy="26%" r="82%">
-          <stop offset="0" stop-color="#e6ecf5"/>
-          <stop offset=".45" stop-color="#b3bdcb"/>
-          <stop offset=".78" stop-color="#76808f"/>
-          <stop offset="1" stop-color="#3c434f"/>
-        </radialGradient>
-        <linearGradient id="g-greyShade" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#8d97a8"/>
-          <stop offset="1" stop-color="#565f6d"/>
-        </linearGradient>
-        <radialGradient id="g-green" cx="36%" cy="26%" r="82%">
-          <stop offset="0" stop-color="#d9ffa2"/>
-          <stop offset=".45" stop-color="#8fe24a"/>
-          <stop offset=".78" stop-color="#4f9a2c"/>
-          <stop offset="1" stop-color="#1f4a17"/>
-        </radialGradient>
-        <linearGradient id="g-greenShade" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#6fbf3c"/>
-          <stop offset="1" stop-color="#2f6a1f"/>
-        </linearGradient>
-        <radialGradient id="g-eye" cx="40%" cy="34%" r="70%">
-          <stop offset="0" stop-color="#2a2a38"/>
-          <stop offset=".6" stop-color="#0b0b14"/>
-          <stop offset="1" stop-color="#000000"/>
-        </radialGradient>
-      </defs>
-    </svg>
-    <div class="saturn-wrap" aria-hidden="true">
-      <div class="saturn-glow"></div>
-      <svg class="saturn" viewBox="0 0 600 420" aria-hidden="true" focusable="false">
-        <defs>
-          <radialGradient id="sat-planet" cx="36%" cy="30%" r="78%">
-            <stop offset="0%" stop-color="#fdf2cf"/>
-            <stop offset="38%" stop-color="#e7c98b"/>
-            <stop offset="70%" stop-color="#b58a48"/>
-            <stop offset="100%" stop-color="#5a3a18"/>
-          </radialGradient>
-          <linearGradient id="sat-ring" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f3e6c6" stop-opacity=".95"/>
-            <stop offset="45%" stop-color="#cdb079" stop-opacity=".85"/>
-            <stop offset="100%" stop-color="#7d5f34" stop-opacity=".9"/>
-          </linearGradient>
-          <linearGradient id="sat-ring2" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#fff6dd" stop-opacity=".9"/>
-            <stop offset="100%" stop-color="#a8865a" stop-opacity=".7"/>
-          </linearGradient>
-          <radialGradient id="sat-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#f0d9a8" stop-opacity=".5"/>
-            <stop offset="60%" stop-color="#8a5fb0" stop-opacity=".12"/>
-            <stop offset="100%" stop-color="#000" stop-opacity="0"/>
-          </radialGradient>
-          <clipPath id="sat-clip"><circle cx="300" cy="210" r="118"/></clipPath>
-        </defs>
-        <ellipse cx="300" cy="210" rx="290" ry="220" fill="url(#sat-glow)"/>
-        <g transform="rotate(-16 300 210)">
-          <path d="M30 210 A270 72 0 0 1 570 210" fill="none" stroke="url(#sat-ring)" stroke-width="26" opacity=".9"/>
-          <path d="M30 210 A270 72 0 0 1 570 210" fill="none" stroke="url(#sat-ring2)" stroke-width="6" opacity=".7"/>
-          <circle cx="300" cy="210" r="118" fill="url(#sat-planet)"/>
-          <g clip-path="url(#sat-clip)">
-            <ellipse cx="300" cy="150" rx="130" ry="16" fill="#f2dca6" opacity=".35"/>
-            <ellipse cx="300" cy="178" rx="135" ry="12" fill="#8a6636" opacity=".25"/>
-            <ellipse cx="300" cy="206" rx="140" ry="10" fill="#fff0c4" opacity=".3"/>
-            <ellipse cx="300" cy="236" rx="132" ry="12" fill="#7a5a2e" opacity=".28"/>
-            <ellipse cx="300" cy="266" rx="120" ry="14" fill="#e9cf93" opacity=".3"/>
-            <path d="M30 210 A270 72 0 0 0 570 210" fill="none" stroke="#2a1b0a" stroke-width="26" opacity=".22"/>
-          </g>
-          <path d="M30 210 A270 72 0 0 0 570 210" fill="none" stroke="url(#sat-ring)" stroke-width="26"/>
-          <path d="M30 210 A270 72 0 0 0 570 210" fill="none" stroke="url(#sat-ring2)" stroke-width="6" opacity=".85"/>
-          <path d="M300 92 A118 118 0 0 0 300 328" fill="none" stroke="#fff3d0" stroke-width="3" opacity=".35"/>
-        </g>
-      </svg>
-      <div class="orbit orbit-1">
-        <div class="dancer">
-          <svg class="char-astro" viewBox="0 0 140 220" aria-hidden="true" focusable="false">
-            <rect x="92" y="52" width="34" height="86" rx="14" fill="url(#g-pack)"/>
-            <rect x="98" y="60" width="9" height="30" rx="4.5" fill="#6f7889" opacity=".7"/>
-            <path d="M108 70 C150 62 158 124 138 172" fill="none" stroke="#cdd4e0" stroke-width="2" opacity=".45"/>
-            <path d="M52 130 L50 188 Q50 200 61 200 Q72 200 70 188 L66 130" fill="url(#g-suit)"/>
-            <path d="M82 130 L84 188 Q84 200 95 200 Q106 200 104 188 L98 130" fill="url(#g-suitShade)"/>
-            <rect x="42" y="194" width="32" height="16" rx="7" fill="url(#g-metal)"/>
-            <rect x="74" y="194" width="32" height="16" rx="7" fill="url(#g-metal)"/>
-            <path d="M48 60 Q48 44 63 44 L87 44 Q102 44 102 60 L102 140 Q102 152 87 152 L63 152 Q48 152 48 140 Z" fill="url(#g-suit)"/>
-            <rect x="62" y="84" width="26" height="32" rx="5" fill="#252b38"/>
-            <rect x="66" y="88" width="8" height="6" rx="2" fill="#22e0ff"/>
-            <rect x="77" y="88" width="8" height="6" rx="2" fill="#ff2d78"/>
-            <rect x="66" y="99" width="19" height="4" rx="2" fill="#c8ff3d" opacity=".85"/>
-            <circle cx="70" cy="110" r="3" fill="#ffb020"/>
-            <path d="M50 64 Q33 84 40 118 Q42 129 51 126 Q59 124 57 114 Q53 90 61 74 Z" fill="url(#g-suitShade)"/>
-            <path d="M100 64 Q117 84 110 118 Q108 129 99 126 Q91 124 93 114 Q97 90 89 74 Z" fill="url(#g-suit)"/>
-            <circle cx="45" cy="123" r="10" fill="url(#g-metal)"/>
-            <circle cx="105" cy="123" r="10" fill="url(#g-metal)"/>
-            <ellipse cx="75" cy="58" rx="21" ry="6" fill="url(#g-metal)"/>
-            <circle cx="75" cy="33" r="31" fill="url(#g-helmet)"/>
-            <ellipse cx="75" cy="35" rx="23" ry="21" fill="url(#g-visor)"/>
-            <path d="M58 27 Q66 13 85 19" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
-            <circle cx="64" cy="42" r="3" fill="#9be9ff" opacity=".8"/>
-          </svg>
-        </div>
-      </div>
-      <div class="orbit orbit-2 rev">
-        <div class="dancer">
-          <svg class="char-alien green" viewBox="0 0 120 190" aria-hidden="true" focusable="false">
-            <path d="M48 18 Q42 4 34 2 M72 18 Q78 4 86 2" fill="none" stroke="url(#g-greenShade)" stroke-width="3.5" stroke-linecap="round"/>
-            <circle cx="34" cy="2" r="4.5" fill="#d9ffa2"/>
-            <circle cx="86" cy="2" r="4.5" fill="#d9ffa2"/>
-            <path d="M60 80 C41 80 35 98 37 122 L41 168 Q41 180 51 180 L69 180 Q79 180 79 168 L83 122 C85 98 79 80 60 80 Z" fill="url(#g-green)"/>
-            <path d="M38 94 C21 106 17 134 26 152 Q31 160 39 155" fill="none" stroke="url(#g-greenShade)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M82 94 C99 106 103 134 94 152 Q89 160 81 155" fill="none" stroke="url(#g-greenShade)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M50 178 L48 188 M70 178 L72 188" stroke="url(#g-greenShade)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M52 82 L52 72 Q60 67 68 72 L68 82" fill="url(#g-greenShade)"/>
-            <path d="M60 6 C35 6 23 27 26 51 C28 71 42 82 60 82 C78 82 92 71 94 51 C97 27 85 6 60 6 Z" fill="url(#g-green)"/>
-            <ellipse cx="46" cy="45" rx="12" ry="17" transform="rotate(-20 46 45)" fill="url(#g-eye)"/>
-            <ellipse cx="74" cy="45" rx="12" ry="17" transform="rotate(20 74 45)" fill="url(#g-eye)"/>
-            <ellipse cx="42" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
-            <ellipse cx="70" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
-            <circle cx="52" cy="64" r="2" fill="#d9ffa2" opacity=".8"/>
-            <circle cx="66" cy="70" r="1.6" fill="#d9ffa2" opacity=".8"/>
-            <circle cx="62" cy="58" r="1.4" fill="#d9ffa2" opacity=".7"/>
-            <path d="M53 69 Q60 74 67 69" stroke="#1f4a17" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
-          </svg>
-        </div>
-      </div>
-      <div class="orbit orbit-3">
-        <div class="dancer">
-          <svg class="char-alien grey" viewBox="0 0 120 190" aria-hidden="true" focusable="false">
-            <path d="M60 80 C41 80 35 98 37 122 L41 168 Q41 180 51 180 L69 180 Q79 180 79 168 L83 122 C85 98 79 80 60 80 Z" fill="url(#g-grey)"/>
-            <path d="M38 94 C21 106 17 134 26 152 Q31 160 39 155" fill="none" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M82 94 C99 106 103 134 94 152 Q89 160 81 155" fill="none" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M50 178 L48 188 M70 178 L72 188" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M52 82 L52 72 Q60 67 68 72 L68 82" fill="url(#g-greyShade)"/>
-            <path d="M60 6 C35 6 23 27 26 51 C28 71 42 82 60 82 C78 82 92 71 94 51 C97 27 85 6 60 6 Z" fill="url(#g-grey)"/>
-            <ellipse cx="46" cy="45" rx="12" ry="17" transform="rotate(-20 46 45)" fill="url(#g-eye)"/>
-            <ellipse cx="74" cy="45" rx="12" ry="17" transform="rotate(20 74 45)" fill="url(#g-eye)"/>
-            <ellipse cx="42" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
-            <ellipse cx="70" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
-            <path d="M60 56 L57 64 M60 56 L63 64" stroke="#3c434f" stroke-width="2" stroke-linecap="round" opacity=".6"/>
-            <path d="M53 69 Q60 74 67 69" stroke="#3c434f" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
-          </svg>
-        </div>
-      </div>
-      <div class="orbit orbit-4 rev">
-        <div class="dancer">
-          <svg class="char-alien grey" viewBox="0 0 120 190" aria-hidden="true" focusable="false">
-            <path d="M60 80 C41 80 35 98 37 122 L41 168 Q41 180 51 180 L69 180 Q79 180 79 168 L83 122 C85 98 79 80 60 80 Z" fill="url(#g-grey)"/>
-            <path d="M38 94 C21 106 17 134 26 152 Q31 160 39 155" fill="none" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M82 94 C99 106 103 134 94 152 Q89 160 81 155" fill="none" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M50 178 L48 188 M70 178 L72 188" stroke="url(#g-greyShade)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M52 82 L52 72 Q60 67 68 72 L68 82" fill="url(#g-greyShade)"/>
-            <path d="M60 6 C35 6 23 27 26 51 C28 71 42 82 60 82 C78 82 92 71 94 51 C97 27 85 6 60 6 Z" fill="url(#g-grey)"/>
-            <ellipse cx="46" cy="45" rx="12" ry="17" transform="rotate(-20 46 45)" fill="url(#g-eye)"/>
-            <ellipse cx="74" cy="45" rx="12" ry="17" transform="rotate(20 74 45)" fill="url(#g-eye)"/>
-            <ellipse cx="42" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
-            <ellipse cx="70" cy="38" rx="3.2" ry="4.4" fill="#fff" opacity=".9"/>
-            <path d="M60 56 L57 64 M60 56 L63 64" stroke="#3c434f" stroke-width="2" stroke-linecap="round" opacity=".6"/>
-            <path d="M53 69 Q60 74 67 69" stroke="#3c434f" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="bg-glow" aria-hidden="true"></div>
-  <div class="bg-grid" aria-hidden="true"></div>
+  <!-- the curtain behind the door: velvet pleats + a sheen that follows the pointer and the kick -->
+  <div class="curtain" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <div class="brand">
-      <span class="mark" aria-hidden="true">◢◤</span>
-      <div class="brand-text">
-        <h1>UNIVERSAL<span>DJ</span></h1>
-        <p>any song · any genre · full length</p>
-      </div>
-    </div>
-    <div class="top-actions">
-      <span id="status" class="pill">booting</span>
-      <button id="btn-install" class="btn tiny install hidden" title="Install Universal DJ as an app">⤓ install app</button>
-      <button id="btn-share" class="btn tiny ghost" disabled title="Copy a link to this set recipe">↗ share set</button>
-      <a id="link-github" class="btn tiny ghost" href="https://github.com/rjn01/Universal-DJ" target="_blank" rel="noopener">github</a>
-      <button id="btn-theme" class="btn tiny ghost" title="Switch theme">🪐 space</button>
+  <header class="door">
+    <a class="wordmark" href="./" aria-label="Universal DJ home">
+      <span class="wm-big">Universal</span><span class="wm-dj">DJ</span>
+    </a>
+    <div class="door-actions">
+      <span id="status" class="door-sign">booting</span>
+      <button id="btn-install" class="btn-line hidden" type="button" title="Install Universal DJ as an app">Install app</button>
+      <button id="btn-share" class="btn-line" type="button" disabled title="Copy a link to this set">Share set</button>
+      <a id="link-github" class="btn-line" href="https://github.com/rjn01/Universal-DJ" target="_blank" rel="noopener">GitHub</a>
     </div>
   </header>
 
   <main id="app" data-phase="empty">
-    <!-- ============================= BOOTH ============================= -->
-    <section class="booth panel" id="booth">
-      <div class="booth-glow" aria-hidden="true"></div>
+    <!-- ============================ THE TICKET ============================ -->
+    <section class="booth" id="booth" aria-label="Now playing">
+      <article class="ticket" id="ticket">
+        <div class="ticket-body">
+          <div class="t-row t-top">
+            <span class="t-code">Admit one · No. <b id="t-serial">—</b></span>
+            <span class="t-live"><span class="dot" id="live-dot"></span> Now playing</span>
+          </div>
 
-      <div class="deck-row">
-        <div class="now">
-          <div class="now-label"><span class="dot" id="live-dot"></span> now playing</div>
-          <h2 id="np-title">nothing loaded</h2>
-          <p id="np-artist">paste a playlist below and hit mix it</p>
+          <h2 id="np-title">Your night starts here</h2>
+          <p id="np-artist">Pick a wristband and a scene, then tear the stub.</p>
+
+          <dl class="t-fields">
+            <div class="meter"><dt>BPM</dt><dd id="m-bpm">--</dd></div>
+            <div class="meter"><dt>Key</dt><dd id="m-key">--</dd></div>
+            <div class="meter"><dt>Gate</dt><dd id="m-camelot">--</dd></div>
+            <div class="meter"><dt>Energy</dt><dd id="m-energy">--</dd></div>
+          </dl>
+
+          <div class="wave-wrap">
+            <canvas id="mix-wave" width="1400" height="190"></canvas>
+            <div class="wave-cursor" id="wave-cursor"></div>
+            <div class="wave-empty" id="wave-empty">The waveform prints here once you're in</div>
+          </div>
+
+          <div class="transport">
+            <button id="btn-play" class="btn-play" type="button" disabled aria-label="Play"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button>
+            <button id="btn-stop" class="btn-round" type="button" disabled aria-label="Stop"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/></svg></button>
+            <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1" disabled aria-label="Seek" />
+            <div class="clock"><b id="t-now">0:00</b><span>/</span><span id="t-total">0:00</span></div>
+            <button id="btn-rec" class="btn-line rec" type="button" disabled title="Record what you hear to a file">Rec</button>
+            <button id="btn-wav" class="btn-line" type="button" disabled title="Download the rendered set as WAV (quick sets)">WAV</button>
+          </div>
         </div>
-        <div class="meters">
-          <div class="meter"><b id="m-bpm">--</b><span>bpm</span></div>
-          <div class="meter"><b id="m-key">--</b><span>key</span></div>
-          <div class="meter"><b id="m-camelot">--</b><span>camelot</span></div>
-          <div class="meter"><b id="m-energy">--</b><span>energy</span></div>
+
+        <div class="ticket-stub" id="ticket-stub">
+          <button id="btn-instant" class="stub-btn" type="button" title="Pull trending full-length tracks for this wristband and scene and mix them">
+            <span class="stub-cta">Tear for an instant</span>
+            <span class="stub-what" id="instant-genre">techno</span>
+            <span class="stub-cta">set</span>
+          </button>
+          <div class="uv-stamp" aria-hidden="true"><span>Admitted</span></div>
         </div>
-      </div>
+      </article>
 
-      <div class="wave-wrap">
-        <canvas id="mix-wave" width="1400" height="190"></canvas>
-        <div class="wave-cursor" id="wave-cursor"></div>
-        <div class="wave-empty" id="wave-empty">no set rendered yet</div>
-      </div>
-
-      <div class="transport">
-        <button id="btn-play" class="btn play" disabled aria-label="Play"><span>▶</span></button>
-        <button id="btn-stop" class="btn icon" disabled aria-label="Stop">■</button>
-        <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1" disabled aria-label="Seek" />
-        <div class="clock"><b id="t-now">0:00</b><span class="dim">/</span><span id="t-total">0:00</span></div>
-        <button id="btn-rec" class="btn ghost rec" disabled title="Record what you hear to a file">● rec</button>
-        <button id="btn-wav" class="btn ghost" disabled title="Download the rendered set as WAV (quick sets)">⬇ wav</button>
-      </div>
+      <svg class="rope" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#7a5a1e"/>
+            <stop offset=".35" stop-color="#f1d48a"/>
+            <stop offset=".6" stop-color="#c9a14a"/>
+            <stop offset="1" stop-color="#6b4c16"/>
+          </linearGradient>
+          <linearGradient id="rope-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c22a4c"/>
+            <stop offset=".45" stop-color="#7d1129"/>
+            <stop offset="1" stop-color="#3a0710"/>
+          </linearGradient>
+        </defs>
+        <g class="rope-swing">
+          <path d="M18 58 Q500 150 982 58" fill="none" stroke="#14030a" stroke-width="26" stroke-linecap="round" opacity=".45" vector-effect="non-scaling-stroke" transform="translate(0 8)"/>
+          <path d="M18 58 Q500 150 982 58" fill="none" stroke="url(#rope-fill)" stroke-width="22" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          <path d="M18 54 Q500 143 982 54" fill="none" stroke="#ff8fa8" stroke-width="2" stroke-linecap="round" opacity=".35" vector-effect="non-scaling-stroke"/>
+        </g>
+        <g class="posts">
+          <rect x="8" y="30" width="20" height="120" rx="4" fill="url(#brass)"/>
+          <rect x="972" y="30" width="20" height="120" rx="4" fill="url(#brass)"/>
+        </g>
+      </svg>
+      <span class="post-cap l" aria-hidden="true"></span><span class="post-cap r" aria-hidden="true"></span>
     </section>
 
-    <!-- ============================= STUDIO ============================ -->
-    <section class="panel studio" id="studio">
+    <!-- ============================ WRISTBANDS =========================== -->
+    <section class="studio" id="studio" aria-labelledby="studio-h">
       <header class="studio-head">
         <div>
-          <h3>flip it into</h3>
-          <p class="sub" id="genre-desc">pick a genre — every song gets rebuilt around it</p>
+          <h3 id="studio-h">Pick your wristband</h3>
+          <p class="studio-desc" id="genre-desc">Every song gets rebuilt in this genre.</p>
         </div>
-        <div class="seg" id="opt-length" role="radiogroup" aria-label="Set length"></div>
+        <div class="studio-switches">
+          <div class="seg" id="opt-scene" role="radiogroup" aria-label="Scene"></div>
+          <div class="seg" id="opt-length" role="radiogroup" aria-label="Set length"></div>
+        </div>
       </header>
       <div class="genres" id="genre-chips" role="radiogroup" aria-label="Genre"></div>
-      <div class="studio-foot">
-        <label class="flip" title="How hard the genre effects bite into the songs themselves">
-          <span>flip</span>
-          <input id="opt-flip" type="range" min="0" max="100" step="5" value="70" aria-label="Flip amount" />
-          <b id="flip-val">70%</b>
-        </label>
-        <button id="btn-instant" class="btn instant" title="Pull trending full-length tracks for this genre and mix them">⚡ instant <span id="instant-genre">techno</span> set</button>
-      </div>
+      <label class="flip" title="How hard the genre effects bite into the songs themselves">
+        <span>Flip</span>
+        <input id="opt-flip" type="range" min="0" max="100" step="5" value="70" aria-label="Flip amount" />
+        <b id="flip-val">70%</b>
+      </label>
     </section>
 
     <div class="workspace" id="workspace">
-      <!-- ============================= CRATE ============================ -->
-      <section class="panel crate" id="crate-panel">
+      <!-- ============================ GUEST LIST =========================== -->
+      <section class="panel crate clipboard" id="crate-panel" aria-labelledby="crate-h">
+        <span class="clip" aria-hidden="true"></span>
         <header class="panel-head">
-          <h3>crate</h3>
+          <h3 id="crate-h">Guest list</h3>
           <span id="crate-count" class="sub">empty</span>
         </header>
 
-        <textarea id="playlist-input" rows="7" spellcheck="false" placeholder="Paste a tracklist — one per line
+        <textarea id="playlist-input" rows="6" spellcheck="false" aria-label="Tracklist, one song per line" placeholder="Paste a tracklist — one per line
 
-Daft Punk - One More Time
+Arijit Singh - Kesariya
+Bad Bunny - Tití Me Preguntó
 Charlotte de Witte - Doppler
-https://open.spotify.com/track/...
-https://youtu.be/..."></textarea>
+https://open.spotify.com/track/..."></textarea>
 
         <div class="row">
-          <button id="btn-add" class="btn">+ add</button>
-          <button id="btn-demo" class="btn ghost">demo</button>
-          <button id="btn-clear" class="btn ghost">clear</button>
+          <button id="btn-add" class="btn-line" type="button">Add</button>
+          <button id="btn-demo" class="btn-line" type="button">Demo</button>
+          <button id="btn-clear" class="btn-line" type="button">Clear</button>
         </div>
         <p id="parse-hint" class="hint"></p>
 
         <div class="drop-zone" id="drop-zone">
           <input id="file-input" type="file" accept="audio/*" multiple hidden />
           <div class="dz-text">
-            <b>drop your own tracks</b>
-            <span>your own files always play full length — <span id="lib-count">none yet</span></span>
+            <b>Drop your own tracks</b>
+            <span>Your files always play full length · <span id="lib-count">none yet</span></span>
           </div>
-          <button id="btn-files" class="btn ghost tiny">browse</button>
+          <button id="btn-files" class="btn-line" type="button">Browse</button>
         </div>
 
         <ul id="crate-list" class="crate-list"></ul>
 
-        <div class="knobs">
-          <label>bpm <input id="opt-bpm" type="number" min="60" max="200" step="1" placeholder="auto" /></label>
-          <label>arc <select id="opt-shape"></select></label>
-          <label>drums <select id="opt-kit"></select></label>
-        </div>
-        <label class="toggle" title="Search Audius for full-length, artist-uploaded versions before falling back to 30-second previews">
-          <input id="opt-full" type="checkbox" checked />
-          <span>find full-length versions <em>(Audius · free, artist-licensed)</em></span>
-        </label>
+        <details class="advanced">
+          <summary>Advanced</summary>
+          <div class="knobs">
+            <label>BPM <input id="opt-bpm" type="number" min="60" max="200" step="1" placeholder="auto" /></label>
+            <label>Arc <select id="opt-shape"></select></label>
+            <label>Drums <select id="opt-kit"></select></label>
+          </div>
+          <label class="toggle" title="Search Audius for full-length, artist-uploaded versions before falling back to 30-second previews">
+            <input id="opt-full" type="checkbox" checked />
+            <span>Find full-length versions <em>(Audius, free, artist-licensed)</em></span>
+          </label>
+        </details>
 
-        <button id="btn-mix" class="btn mix" disabled>◈ mix it</button>
-        <p class="fineprint">mixed in your browser · nothing uploaded · artists credited</p>
+        <button id="btn-mix" class="btn-brass" type="button" disabled>Mix the list</button>
+        <p class="fineprint">Mixed in your browser · nothing uploaded · artists credited</p>
       </section>
 
-      <!-- ============================== PLAN ============================ -->
-      <section class="panel plan" id="plan-panel">
+      <!-- ============================= RUN SHEET =========================== -->
+      <section class="panel plan" id="plan-panel" aria-labelledby="plan-h">
         <header class="panel-head">
-          <h3>set plan</h3>
+          <h3 id="plan-h">Tonight's run</h3>
           <span id="plan-sub" class="sub">—</span>
         </header>
         <canvas id="arc-canvas" width="960" height="300" aria-label="Energy arc of the set"></canvas>
         <ol id="plan-list" class="plan-list">
-          <li class="empty">Compile a set to see the journey.</li>
+          <li class="empty">Your tracks line up here as tear-off stubs, with the reason for every transition.</li>
         </ol>
       </section>
       <div class="side" id="side"></div>
     </div>
   </main>
 
-  <footer>
-    <span>UNIVERSALDJ</span> · a set is a recipe, not a file · full-length music from
-    <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> artists ·
-    <span class="dim">no server, no upload, no bill</span>
+  <footer class="colophon">
+    <span>Universal DJ</span> · a set is a recipe, not a file · full-length music from
+    <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> artists · no server, no upload
   </footer>
 
-  <!-- ============================= OVERLAY ============================== -->
-  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ov-kicker" aria-describedby="ov-title">
+  <!-- ============================= DOOR CHECK ============================= -->
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ov-title" aria-describedby="ov-log">
     <div class="overlay-card">
-      <p class="overlay-kicker" id="ov-kicker">producing set</p>
-      <h4 id="ov-title" aria-live="polite">reading the crate…</h4>
+      <h4 id="ov-title" aria-live="polite">Reading the guest list…</h4>
       <div class="bar"><i id="ov-bar"></i></div>
       <ul id="ov-log" class="ov-log"></ul>
-      <button id="ov-close" class="btn ghost hidden" type="button">cancel</button>
+      <button id="ov-close" class="btn-line hidden" type="button">cancel</button>
     </div>
   </div>
 
@@ -372,26 +213,6 @@ https://youtu.be/..."></textarea>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
     }
-  </script>
-  <script>
-    (function () {
-      var btn = document.getElementById('btn-theme');
-      var html = document.documentElement;
-      var key = 'udj-theme';
-      // Space party is the default scene; persist an explicit "club" opt-out.
-      var theme = localStorage.getItem(key) === 'club' ? 'club' : 'space';
-      html.setAttribute('data-theme', theme);
-      function label() {
-        btn.textContent = theme === 'space' ? '🏠 club' : '🪐 space';
-      }
-      label();
-      btn.addEventListener('click', function () {
-        theme = theme === 'space' ? 'club' : 'space';
-        html.setAttribute('data-theme', theme);
-        localStorage.setItem(key, theme);
-        label();
-      });
-    })();
   </script>
 </body>
 </html>

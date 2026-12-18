@@ -14,7 +14,7 @@ import { installDebug } from './debug.js';
 import { LiveSet } from './liveset.js';
 import { STYLES, getRig } from './config.js';
 import { LENGTHS, LENGTH_NAMES } from './setcompiler.js';
-import { instantCrate } from './audius.js';
+import { instantCrate, SCENES, SCENE_NAMES } from './audius.js';
 import { isShortcutTarget } from './keys.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -30,16 +30,33 @@ I Hate Models - Daydream`.trim();
 
 // The genre wall. Order = what people tap first.
 const GENRES = [
-  { id: 'techno', icon: '◢', color: '#22e0ff' },
-  { id: 'hardtechno', icon: '⚡', color: '#ff2d78' },
-  { id: 'house', icon: '⌂', color: '#ffb020' },
-  { id: 'metal', icon: '🤘', color: '#ff4d5e' },
-  { id: 'rock', icon: '🎸', color: '#ff8a3d' },
-  { id: 'dubstep', icon: '◉', color: '#a855f7' },
-  { id: 'dnb', icon: '≋', color: '#3ddc97' },
-  { id: 'electro', icon: '⌁', color: '#c8ff3d' },
-  { id: 'ambient', icon: '☾', color: '#7aa2ff' },
+  { id: 'techno', color: '#22e0ff' },
+  { id: 'hardtechno', color: '#ff2d78' },
+  { id: 'house', color: '#ffb020' },
+  { id: 'metal', color: '#ff4d5e' },
+  { id: 'rock', color: '#ff8a3d' },
+  { id: 'dubstep', color: '#a855f7' },
+  { id: 'dnb', color: '#3ddc97' },
+  { id: 'electro', color: '#c8ff3d' },
+  { id: 'ambient', color: '#7aa2ff' },
 ];
+
+// One authored icon set: 24px grid, 1.75 stroke, round caps. Glyph
+// characters never stand in for icons.
+const svg = (d, extra = '') => `<svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" ${extra}>${d}</svg>`;
+const S = 'fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"';
+const ICONS = {
+  play: svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
+  pause: svg('<rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/>'),
+  stop: svg('<rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/>'),
+  close: svg(`<path ${S} d="M6 6l12 12M18 6L6 18"/>`),
+  out: svg(`<path ${S} d="M9 6h9v9M18 6L7 17"/>`),
+  blend: svg(`<path ${S} d="M3 16c4 0 6-8 9-8s5 8 9 8M3 8c4 0 6 8 9 8s5-8 9-8"/>`),
+  filter: svg(`<path ${S} d="M3 6h18M6 12h12M10 18h4"/>`),
+  echo: svg(`<path ${S} d="M4 12h3M10 9v6M14 7v10M18 10v4"/>`),
+  drop: svg(`<path ${S} d="M12 4v13M6 12l6 6 6-6"/>`),
+  cut: svg(`<path ${S} d="M5 19L19 5M14 5h5v5"/>`),
+};
 
 const PREFS_KEY = 'udj:prefs';
 function loadPrefs() {
@@ -48,7 +65,7 @@ function loadPrefs() {
 function savePrefs() {
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify({
-      style: state.style, length: state.length, flip: state.flip, full: els.optFull.checked,
+      style: state.style, scene: state.scene, length: state.length, flip: state.flip, full: els.optFull.checked,
     }));
   } catch { /* private mode: fine */ }
 }
@@ -60,6 +77,7 @@ const state = {
   engine: 'offline',
   hasSet: false,
   style: 'techno',
+  scene: 'global',
   length: 'club',
   flip: 0.7,
   recorder: null,
@@ -107,6 +125,9 @@ const els = {
   flip: $('#opt-flip'),
   flipVal: $('#flip-val'),
   instant: $('#btn-instant'),
+  sceneSeg: $('#opt-scene'),
+  ticket: $('#ticket'),
+  serial: $('#t-serial'),
   instantGenre: $('#instant-genre'),
   optFull: $('#opt-full'),
   app: $('#app'),
@@ -135,7 +156,6 @@ const els = {
   planList: $('#plan-list'),
   arc: $('#arc-canvas'),
   overlay: $('#overlay'),
-  ovKicker: $('#ov-kicker'),
   ovTitle: $('#ov-title'),
   ovBar: $('#ov-bar'),
   ovLog: $('#ov-log'),
@@ -170,7 +190,7 @@ function toast(msg) {
 
 function setStatus(text, cls = '') {
   els.status.textContent = text;
-  els.status.className = `pill ${cls}`.trim();
+  els.status.className = `door-sign ${cls}`.trim();
 }
 
 /* ------------------------------------------------------------------ *
@@ -332,7 +352,7 @@ function renderCrate() {
           <span class="ci-sub">${esc(subParts.join(' · '))}</span>
         </div>
         <span class="ci-state ${cls}">${label}</span>
-        <button class="ci-remove" data-i="${i}" title="Remove ${esc(title)}" aria-label="Remove ${esc(title)}">&times;</button>
+        <button class="ci-remove" data-i="${i}" title="Remove ${esc(title)}" aria-label="Remove ${esc(title)}">${ICONS.close}</button>
       </li>`;
   }).join('');
 }
@@ -344,7 +364,6 @@ function renderCrate() {
 let overlayReturnFocus = null;
 
 function showOverlay(title) {
-  els.ovKicker.textContent = 'producing set';
   els.ovTitle.textContent = title || 'reading the crate…';
   els.ovBar.style.width = '0%';
   els.ovLog.innerHTML = '';
@@ -491,6 +510,7 @@ async function mixIt() {
     state.peaks = result.mix ? mixPeaks(result.mix, 1400) : result.peaks;
     state.currentIdx = -1;
     state.hasSet = true;
+    els.serial.textContent = ticketSerial(result.recipe);
     placeSections('set');
 
     if (result.engine === 'live') {
@@ -541,8 +561,7 @@ async function mixIt() {
     } else {
       console.error(err);
       setStatus('failed', 'err');
-      els.ovKicker.textContent = 'could not produce the set';
-      els.ovTitle.textContent = (err && err.message) || String(err);
+      els.ovTitle.textContent = `Could not produce the set: ${(err && err.message) || String(err)}`;
       els.ovClose.textContent = 'close';
       els.ovClose.classList.remove('hidden');
       els.ovClose.focus({ preventScroll: true });
@@ -576,45 +595,31 @@ function renderPlan(plan) {
   const warnHtml = (plan.warnings || []).map((w) => `<li class="plan-warn">${esc(w)}</li>`).join('');
 
   els.planList.innerHTML = warnHtml + tracks.map((t, i) => {
-    const slotLevel = plan.arc && plan.arc.length === tracks.length ? plan.arc[i] : (t.level ?? t.energy ?? 0.5);
-    const level = slotLevel;
-    const sourceEnergy = t.energy ?? level;
     const eff = t.effectiveCamelot || t.camelot;
     const out = t.out;
-    const meta = [];
-    if (t.fidelity === 'full') meta.push({ text: 'full', cls: 'full' });
-    else if (t.fidelity === 'preview') meta.push({ text: '30s preview', cls: 'pv' });
-    else if (t.fidelity === 'synth') meta.push({ text: 'generated', cls: 'gen' });
-    if (t.bars && plan.bpm) meta.push({ text: fmtTime(t.bars * (240 / plan.bpm)) });
-    if (t.bpm) meta.push({ text: `${Math.round(t.bpm)} bpm` });
-    if (t.camelot) {
-      const label = `${t.camelot}${eff && eff !== t.camelot ? `→${eff}` : ''}`;
-      meta.push({ text: label, cls: 'cam' });
-    }
-    meta.push({ text: `slot ${Math.round(level * 100)}%` });
-    meta.push({ text: `src ${Math.round(sourceEnergy * 100)}%` });
-    if (Math.abs(t.pitch || 0) >= 1) {
-      meta.push({ text: `${t.pitch > 0 ? '+' : ''}${t.pitch} st`, cls: 'pitch' });
-    } else if (Math.abs((t.warp || 1) - 1) > 0.015) {
-      const pct = Math.round(((t.warp || 1) - 1) * 100);
-      meta.push({ text: `${pct > 0 ? '+' : ''}${pct}%`, cls: 'pitch' });
-    }
+    // one printed line of facts, like the small print on a stub
+    const facts = [];
+    if (t.fidelity === 'full') facts.push('<b class="f-full">Full</b>');
+    else if (t.fidelity === 'preview') facts.push('<b class="f-pv">30 s preview</b>');
+    else if (t.fidelity === 'synth') facts.push('<b class="f-gen">Generated</b>');
+    if (t.bars && plan.bpm) facts.push(fmtTime(t.bars * (240 / plan.bpm)));
+    if (t.bpm) facts.push(`${Math.round(t.bpm)} BPM`);
+    if (t.camelot) facts.push(esc(`${t.camelot}${eff && eff !== t.camelot ? ` to ${eff}` : ''}`));
+    if (Math.abs(t.pitch || 0) >= 1) facts.push(`${t.pitch > 0 ? '+' : ''}${t.pitch} st`);
+    const tr = out && TRANSITIONS[out.type];
     const trans = out
-      ? `<div class="pi-transition">
-           <span class="chip">${TRANSITIONS[out.type]?.glyph || '→'} ${TRANSITIONS[out.type]?.label || out.type} ${out.bars}</span>
-           <span>${esc(out.reason || '')}</span>
-         </div>`
+      ? `<p class="pi-transition">${ICONS[out.type] || ICONS.blend}<b>${esc(tr ? tr.label : out.type)} · ${out.bars} bars</b> ${esc(out.reason || '')}</p>`
       : '';
     return `
       <li class="plan-item" data-i="${i}">
-        <div class="pi-head">
-          <span class="pi-num">${String(i + 1).padStart(2, '0')}</span>
+        <span class="pi-num">${String(i + 1).padStart(2, '0')}</span>
+        <div class="pi-body">
           <span class="pi-title">${esc(t.title || 'Untitled')}</span>
           <span class="pi-artist">${esc(t.artist || '')}</span>
-          ${safeLink(t.link) ? `<a class="credit" href="${esc(t.link)}" target="_blank" rel="noopener" title="Support the artist">on Audius ↗</a>` : ''}
+          <p class="pi-facts">${facts.join('<i aria-hidden="true">·</i>')}</p>
+          ${trans}
         </div>
-        <div class="pi-meta">${meta.map((m) => `<span${m.cls ? ` class="${m.cls}"` : ''}>${esc(m.text)}</span>`).join('')}</div>
-        ${trans}
+        ${safeLink(t.link) ? `<a class="credit" href="${esc(t.link)}" target="_blank" rel="noopener" title="Support the artist on Audius">Audius ${ICONS.out}</a>` : ''}
       </li>`;
   }).join('');
 }
@@ -633,7 +638,7 @@ function drawArc(plan) {
   const h = H - padY * 2;
 
   // grid
-  ctx.strokeStyle = 'rgba(255,255,255,.06)';
+  ctx.strokeStyle = 'rgba(201,161,74,.14)';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) {
     const y = padY + (h * i) / 4;
@@ -657,9 +662,9 @@ function drawArc(plan) {
 
   // area
   const grad = ctx.createLinearGradient(0, padY, 0, padY + h);
-  grad.addColorStop(0, 'rgba(255,45,120,.34)');
-  grad.addColorStop(0.55, 'rgba(168,85,247,.18)');
-  grad.addColorStop(1, 'rgba(34,224,255,.02)');
+  grad.addColorStop(0, 'rgba(241,212,138,.30)');
+  grad.addColorStop(0.6, 'rgba(163,25,58,.22)');
+  grad.addColorStop(1, 'rgba(58,13,20,0)');
   ctx.beginPath();
   ctx.moveTo(pts[0][0], padY + h);
   for (const p of pts) ctx.lineTo(p[0], p[1]);
@@ -678,9 +683,9 @@ function drawArc(plan) {
     ctx.quadraticCurveTo(mx, prev[1], (prev[0] + mx) / 2, (prev[1] + cur[1]) / 2);
     ctx.quadraticCurveTo(mx, cur[1], cur[0], cur[1]);
   }
-  ctx.strokeStyle = '#ffffff';
+  ctx.strokeStyle = '#f1d48a';
   ctx.lineWidth = 2.8;
-  ctx.shadowColor = 'rgba(34,224,255,.9)';
+  ctx.shadowColor = 'rgba(241,212,138,.55)';
   ctx.shadowBlur = 12;
   ctx.stroke();
   ctx.shadowBlur = 0;
@@ -690,9 +695,9 @@ function drawArc(plan) {
     const active = i === state.currentIdx;
     ctx.beginPath();
     ctx.arc(p[0], p[1], active ? 8 : 5, 0, Math.PI * 2);
-    ctx.fillStyle = active ? '#22e0ff' : 'rgba(255,255,255,.85)';
+    ctx.fillStyle = active ? '#ff4d8d' : '#f2eee6';
     if (active) {
-      ctx.shadowColor = '#22e0ff';
+      ctx.shadowColor = '#ff4d8d';
       ctx.shadowBlur = 16;
     }
     ctx.fill();
@@ -700,8 +705,10 @@ function drawArc(plan) {
   });
 
   // labels
-  ctx.font = '14px ui-monospace, Menlo, monospace';
-  ctx.fillStyle = 'rgba(139,137,161,.9)';
+  // the canvas is scaled by CSS: size the labels for the width it is shown at
+  const shown = canvas.clientWidth || W;
+  ctx.font = `700 ${Math.round(Math.max(15, 13 * (W / shown)))}px "Big Shoulders Display", sans-serif`;
+  ctx.fillStyle = 'rgba(242,238,230,.7)';
   ctx.fillText('WARM UP', padX, H - 12);
   ctx.textAlign = 'right';
   ctx.fillText('RELEASE', padX + w, H - 12);
@@ -732,7 +739,7 @@ function enableTransport(on) {
 }
 
 function setPlaying(on) {
-  els.play.querySelector('span').textContent = on ? '❚❚' : '▶';
+  els.play.innerHTML = on ? ICONS.pause : ICONS.play;
   els.play.setAttribute('aria-label', on ? 'Pause' : 'Play');
   els.booth.classList.toggle('playing', on);
 }
@@ -766,6 +773,7 @@ function updateHeaderAt(time) {
     drawArc(state.plan);
     document.querySelectorAll('.plan-item').forEach((el, i) => {
       el.classList.toggle('active', i === idx);
+      el.classList.toggle('past', i < idx);
     });
   }
 }
@@ -794,7 +802,7 @@ function drawWave() {
   ctx.clearRect(0, 0, W, H);
 
   // baseline grid
-  ctx.strokeStyle = 'rgba(255,255,255,.04)';
+  ctx.strokeStyle = 'rgba(20,16,18,.06)';
   ctx.lineWidth = 1;
   for (let i = 1; i < 4; i++) {
     const y = (H * i) / 4;
@@ -818,7 +826,7 @@ function drawWave() {
     const total = duration || 1;
     for (let t = barSec * 16; t < total; t += barSec * 16) {
       const x = (t / total) * W;
-      ctx.fillStyle = 'rgba(255,255,255,.05)';
+      ctx.fillStyle = 'rgba(20,16,18,.08)';
       ctx.fillRect(x, 0, 1, H);
     }
   }
@@ -831,12 +839,12 @@ function drawWave() {
     const played = i / bars <= playhead;
     if (played) {
       const g = ctx.createLinearGradient(0, y, 0, y + h);
-      g.addColorStop(0, 'rgba(255,45,120,.95)');
-      g.addColorStop(0.5, 'rgba(190,120,255,.95)');
-      g.addColorStop(1, 'rgba(34,224,255,.95)');
+      g.addColorStop(0, '#141012');
+      g.addColorStop(0.55, '#5a1422');
+      g.addColorStop(1, '#141012');
       ctx.fillStyle = g;
     } else {
-      ctx.fillStyle = 'rgba(255,255,255,.16)';
+      ctx.fillStyle = 'rgba(20,16,18,.2)';
     }
     ctx.fillRect(x, y, Math.max(1, barW - gap), h);
   }
@@ -911,9 +919,9 @@ function placeSections(phase) {
     workspace.append(planPanel, side);
     side.append(studio, cratePanel);
   } else {
-    app.insertBefore(studio, app.firstChild);
-    app.insertBefore(booth, studio.nextSibling);
-    app.insertBefore(workspace, booth.nextSibling);
+    app.insertBefore(booth, app.firstChild);
+    app.insertBefore(studio, booth.nextSibling);
+    app.insertBefore(workspace, studio.nextSibling);
     workspace.append(cratePanel, planPanel, side);
   }
   app.dataset.phase = phase;
@@ -975,7 +983,8 @@ async function instantSet() {
   setStatus('digging', 'busy');
   toast(`digging through trending ${label}…`);
   try {
-    const opts = { count: 8, range: getRig(state.style).range };
+    els.ticket.classList.add('tearing');
+    const opts = { count: 8, range: getRig(state.style).range, scene: state.scene };
     let tracks = await instantCrate(state.style, opts);
     if (tracks.length < 2) {
       // one retry: phones hop networks, Audius nodes hiccup
@@ -995,7 +1004,44 @@ async function instantSet() {
     toast(`instant set failed — ${(err && err.message) || err}. Check your connection.`);
   } finally {
     els.instant.disabled = false;
+    els.ticket.classList.remove('tearing');
   }
+}
+
+// Ticket number: a stable six-digit code for this set's recipe.
+function ticketSerial(recipe) {
+  const text = JSON.stringify(recipe || {});
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return String((h >>> 0) % 1000000).padStart(6, '0');
+}
+
+// The foil and the curtain sheen follow the pointer; the ticket tilts a few
+// degrees toward it. Fine pointers only, and never under reduced motion.
+function installPointerFoil() {
+  const fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!fine || still) return;
+  let raf = 0;
+  let last = null;
+  window.addEventListener('pointermove', (e) => {
+    last = e;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const x = last.clientX / window.innerWidth;
+      const y = last.clientY / window.innerHeight;
+      const root = document.documentElement.style;
+      root.setProperty('--fx', x.toFixed(3));
+      root.setProperty('--fy', y.toFixed(3));
+      const r = els.ticket.getBoundingClientRect();
+      const near = last.clientY > r.top - 120 && last.clientY < r.bottom + 120;
+      const tx = near ? ((last.clientY - (r.top + r.height / 2)) / r.height) * -4 : 0;
+      const ty = near ? ((last.clientX - (r.left + r.width / 2)) / r.width) * 5 : 0;
+      els.ticket.style.setProperty('--tilt-x', `${tx.toFixed(2)}deg`);
+      els.ticket.style.setProperty('--tilt-y', `${ty.toFixed(2)}deg`);
+    });
+  }, { passive: true });
 }
 
 /* ------------------------------------------------------------------ *
@@ -1039,7 +1085,7 @@ function toggleRecording() {
   rec.start(1000);
   state.recorder = rec;
   els.rec.classList.add('on');
-  els.rec.textContent = '■ stop rec';
+  els.rec.innerHTML = `${ICONS.stop}Stop rec`;
   if (!state.player.playing) { state.player.play(); setPlaying(true); }
   toast('recording — press stop rec to save');
 }
@@ -1050,7 +1096,7 @@ function stopRecording() {
   state.recorder = null;
   try { rec.stop(); } catch { /* ignore */ }
   els.rec.classList.remove('on');
-  els.rec.textContent = '● rec';
+  els.rec.textContent = 'Rec';
 }
 
 /* ------------------------------------------------------------------ *
@@ -1112,13 +1158,17 @@ function fillSelects() {
     const s = STYLES[g.id];
     const [lo, hi] = getRig(g.id).range;
     return `<button class="genre" role="radio" data-genre="${g.id}" style="--g:${g.color}">
-      <span class="g-icon" aria-hidden="true">${g.icon}</span>
-      <span class="g-name">${esc(s.label)}</span>
-      <span class="g-bpm">${lo === hi ? lo : `${lo}–${hi}`} bpm</span>
+      <span class="g-text">
+        <span class="g-name">${esc(s.label)}</span>
+        <span class="g-bpm">${lo === hi ? lo : `${lo}–${hi}`} BPM</span>
+      </span>
     </button>`;
   }).join('');
   els.lengthSeg.innerHTML = LENGTH_NAMES.map((n) => `<button role="radio" data-len="${n}">
       ${esc(LENGTHS[n].label)}<small>${esc(LENGTHS[n].desc)}</small></button>`).join('');
+  const SCENE_HINT = { global: 'any language', bollywood: 'Hindi · Punjabi', latin: 'Spanish · reggaeton' };
+  els.sceneSeg.innerHTML = SCENE_NAMES.map((n) => `<button role="radio" data-scene="${n}">
+      ${esc(SCENES[n].label)}<small>${esc(SCENE_HINT[n] || '')}</small></button>`).join('');
 
   const prefs = loadPrefs();
   if (typeof prefs.full === 'boolean') els.optFull.checked = prefs.full;
@@ -1127,6 +1177,7 @@ function fillSelects() {
     els.flip.value = String(Math.round(state.flip * 100));
     els.flipVal.textContent = `${els.flip.value}%`;
   }
+  setScene(SCENES[prefs.scene] ? prefs.scene : 'global', true);
   setGenre(STYLES[prefs.style] ? prefs.style : 'techno', true);
   setLength(LENGTHS[prefs.length] ? prefs.length : 'club', true);
 }
@@ -1143,11 +1194,29 @@ function setGenre(id, quiet = false) {
   });
   syncRovingTabindex(els.genres, '[data-genre]');
   els.genreDesc.textContent = STYLES[id].desc;
-  els.instantGenre.textContent = STYLES[id].label.toLowerCase();
+  updateInstantLabel();
   if (!quiet) {
     savePrefs();
-    toast(state.hasSet ? `${STYLES[id].label} selected — hit MIX IT to flip the set` : `${STYLES[id].label} selected`);
+    toast(state.hasSet ? `${STYLES[id].label} wristband on — mix the list to flip the set` : `${STYLES[id].label} wristband on`);
   }
+}
+
+function updateInstantLabel() {
+  const genre = STYLES[state.style].label;
+  els.instantGenre.textContent = state.scene === 'global' ? genre : `${SCENES[state.scene].label} ${genre}`;
+}
+
+function setScene(id, quiet = false) {
+  if (!SCENES[id]) return;
+  state.scene = id;
+  els.sceneSeg.querySelectorAll('[data-scene]').forEach((b) => {
+    const on = b.dataset.scene === id;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  syncRovingTabindex(els.sceneSeg, '[data-scene]');
+  if (state.style) updateInstantLabel();
+  if (!quiet) savePrefs();
 }
 
 function setLength(id, quiet = false) {
@@ -1266,6 +1335,12 @@ function wire() {
   els.optFull.addEventListener('change', savePrefs);
   wireRadioGroup(els.genres, '[data-genre]');
   wireRadioGroup(els.lengthSeg, '[data-len]');
+  wireRadioGroup(els.sceneSeg, '[data-scene]');
+  els.sceneSeg.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-scene]');
+    if (b) setScene(b.dataset.scene);
+  });
+  installPointerFoil();
   els.genres.addEventListener('click', (e) => {
     const b = e.target.closest('[data-genre]');
     if (b) setGenre(b.dataset.genre);

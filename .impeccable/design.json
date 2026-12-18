@@ -1,660 +1,948 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T01:10:50.027360+00:00",
+  "generatedAt": "2026-12-18T17:38:43+00:00",
   "title": "Design System: Universal DJ",
   "extensions": {
     "colorMeta": {
-      "stage-magenta": {
+      "velvet": {
+        "role": "secondary",
+        "displayName": "Velvet",
+        "canonical": "#3a0d14",
+        "oklch": "oklch(24% 0.071 15)",
+        "tonalRamp": [
+          "#1c0205",
+          "#3f1319",
+          "#5c3135",
+          "#7a5153",
+          "#987274",
+          "#b79496",
+          "#d9bcbd",
+          "#f9ebeb"
+        ],
+        "cssVar": "--velvet"
+      },
+      "velvet-deep": {
+        "role": "secondary",
+        "displayName": "Velvet Deep",
+        "canonical": "#24070c",
+        "oklch": "oklch(18% 0.050 13)",
+        "tonalRamp": [
+          "#180407",
+          "#371a1e",
+          "#53373a",
+          "#715558",
+          "#8f7678",
+          "#ae989a",
+          "#d2bfc0",
+          "#f5eced"
+        ],
+        "cssVar": "--velvet-deep"
+      },
+      "brass": {
         "role": "primary",
-        "displayName": "Stage Magenta",
-        "canonical": "#ff2d78",
-        "oklch": "oklch(66% 0.241 7)",
-        "tonalRamp": [
-          "#1e0007",
-          "#4b001c",
-          "#7d0034",
-          "#b4004e",
-          "#eb106a",
-          "#ff6790",
-          "#ff9eb9",
-          "#ffd3e3"
-        ]
-      },
-      "nebula-violet": {
-        "role": "primary",
-        "displayName": "Nebula Violet",
-        "canonical": "#a855f7",
-        "oklch": "oklch(63% 0.233 304)",
-        "tonalRamp": [
-          "#11041e",
-          "#30124c",
-          "#54247f",
-          "#7a38b7",
-          "#a24fef",
-          "#bf83ff",
-          "#ddb1ff",
-          "#fcdfff"
-        ]
-      },
-      "readout-cyan": {
-        "role": "primary",
-        "displayName": "Readout Cyan",
-        "canonical": "#22e0ff",
-        "oklch": "oklch(83% 0.142 213)",
-        "tonalRamp": [
-          "#000f14",
-          "#002c37",
-          "#004d5e",
-          "#007188",
-          "#0096b3",
-          "#36b7cf",
-          "#84d8ea",
-          "#c2faff"
-        ]
-      },
-      "acid-lime": {
-        "role": "tertiary",
-        "displayName": "Acid Lime",
-        "canonical": "#c8ff3d",
-        "oklch": "oklch(93% 0.215 125)",
-        "tonalRamp": [
-          "#070e00",
-          "#1b2c00",
-          "#324c00",
-          "#4b6f00",
-          "#669500",
-          "#8db620",
-          "#b6d876",
-          "#e1fab8"
-        ]
-      },
-      "void-black": {
-        "role": "neutral",
-        "displayName": "Void Black",
-        "canonical": "#05050a",
-        "oklch": "oklch(12% 0.014 284)",
-        "tonalRamp": [
-          "#0b0b0d",
-          "#252528",
-          "#414147",
-          "#606068",
-          "#81818a",
-          "#a4a4ac",
-          "#c8c8ce",
-          "#eeeef2"
-        ]
-      },
-      "deep-space-indigo": {
-        "role": "neutral",
-        "displayName": "Deep Space Indigo",
-        "canonical": "#05030f",
-        "oklch": "oklch(11% 0.032 291)",
-        "tonalRamp": [
-          "#0b0b0e",
-          "#25242c",
-          "#42404c",
-          "#615f70",
-          "#827f94",
-          "#a5a3b4",
-          "#c9c7d5",
-          "#eeedf7"
-        ]
-      },
-      "starlight": {
-        "role": "neutral",
-        "displayName": "Starlight",
-        "canonical": "#ecebf4",
-        "oklch": "oklch(94% 0.012 291)",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#252527",
-          "#424146",
-          "#616067",
-          "#828189",
-          "#a5a4ab",
-          "#c9c8ce",
-          "#eeeef2"
-        ]
-      },
-      "haze-grey": {
-        "role": "neutral",
-        "displayName": "Haze Grey",
-        "canonical": "#8b89a1",
-        "oklch": "oklch(64% 0.036 289)",
-        "tonalRamp": [
-          "#0b0b0f",
-          "#25242c",
-          "#41404d",
-          "#605f71",
-          "#817f97",
-          "#a4a2b6",
-          "#c8c7d7",
-          "#eeedf8"
-        ]
-      },
-      "dust-grey": {
-        "role": "neutral",
-        "displayName": "Dust Grey",
-        "canonical": "#5d5b70",
-        "oklch": "oklch(48% 0.034 289)",
-        "tonalRamp": [
-          "#0b0b0f",
-          "#25242c",
-          "#41404d",
-          "#605f70",
-          "#817f95",
-          "#a4a3b5",
-          "#c8c7d6",
-          "#eeedf8"
-        ]
-      },
-      "ink-on-neon": {
-        "role": "neutral",
-        "displayName": "Ink on Neon",
-        "canonical": "#08080f",
-        "oklch": "oklch(14% 0.016 284)",
-        "tonalRamp": [
-          "#0b0b0d",
-          "#242528",
-          "#414147",
-          "#606068",
-          "#81818c",
-          "#a4a4ad",
-          "#c8c8cf",
-          "#eeeef3"
-        ]
-      },
-      "live-green": {
-        "role": "status",
-        "displayName": "Live Green",
-        "canonical": "#3ddc97",
-        "oklch": "oklch(80% 0.164 160)",
-        "tonalRamp": [
-          "#001006",
-          "#002f18",
-          "#00522e",
-          "#007745",
-          "#009e5f",
-          "#4dbe88",
-          "#8eddb3",
-          "#c8fddf"
-        ]
-      },
-      "cue-amber": {
-        "role": "status",
-        "displayName": "Cue Amber",
-        "canonical": "#ffb020",
-        "oklch": "oklch(81% 0.165 75)",
-        "tonalRamp": [
-          "#150800",
-          "#391e00",
-          "#613700",
-          "#8c5200",
-          "#b96f00",
-          "#d59836",
-          "#f0c07d",
-          "#ffe9bc"
-        ]
-      },
-      "clip-red": {
-        "role": "status",
-        "displayName": "Clip Red",
-        "canonical": "#ff4d5e",
-        "oklch": "oklch(68% 0.213 20)",
-        "tonalRamp": [
-          "#1d0103",
-          "#490811",
-          "#7a1422",
-          "#af2235",
-          "#e5344b",
-          "#fd7278",
-          "#ffa6a6",
-          "#ffd7d6"
-        ]
-      },
-      "preview-gold": {
-        "role": "status",
-        "displayName": "Preview Gold",
-        "canonical": "#ffd27a",
-        "oklch": "oklch(88% 0.118 83)",
+        "displayName": "Brass",
+        "canonical": "#c9a14a",
+        "oklch": "oklch(73% 0.115 84)",
         "tonalRamp": [
           "#110a00",
-          "#312202",
-          "#553e06",
-          "#7c5b0c",
-          "#a47b1b",
-          "#c2a05d",
-          "#e0c694",
-          "#ffecca"
+          "#302101",
+          "#523c00",
+          "#755915",
+          "#99782d",
+          "#bf9844",
+          "#e4bf71",
+          "#ffecc8"
+        ],
+        "cssVar": "--brass"
+      },
+      "brass-hi": {
+        "role": "primary",
+        "displayName": "Brass Highlight",
+        "canonical": "#f1d48a",
+        "oklch": "oklch(88% 0.098 89)",
+        "tonalRamp": [
+          "#100a01",
+          "#2d2308",
+          "#4b3e1c",
+          "#6c5c32",
+          "#8f7b49",
+          "#b39c61",
+          "#dcc17c",
+          "#fdedc5"
+        ],
+        "cssVar": "--brass-hi"
+      },
+      "brass-lo": {
+        "role": "primary",
+        "displayName": "Brass Shadow",
+        "canonical": "#7a5a1e",
+        "oklch": "oklch(49% 0.086 80)",
+        "tonalRamp": [
+          "#120900",
+          "#312101",
+          "#543a03",
+          "#77571c",
+          "#967845",
+          "#b69a6c",
+          "#d9c098",
+          "#faedd8"
+        ],
+        "cssVar": "--brass-lo"
+      },
+      "brass-deep": {
+        "role": "primary",
+        "displayName": "Brass Deep",
+        "canonical": "#a98232",
+        "oklch": "oklch(63% 0.107 82)",
+        "tonalRamp": [
+          "#120a00",
+          "#312100",
+          "#543b00",
+          "#77580f",
+          "#9c7729",
+          "#bd9851",
+          "#e1bf81",
+          "#feeccc"
         ]
       },
-      "genre-techno": {
+      "brass-line": {
+        "role": "primary",
+        "displayName": "Brass Hairline",
+        "canonical": "rgba(201, 161, 74, .42)",
+        "oklch": "oklch(73% 0.115 84) / 0.42",
+        "tonalRamp": [
+          "#110a00",
+          "#302101",
+          "#523c00",
+          "#755915",
+          "#99782d",
+          "#bf9844",
+          "#e4bf71",
+          "#ffecc8"
+        ],
+        "cssVar": "--brass-line"
+      },
+      "stock": {
+        "role": "neutral",
+        "displayName": "Ticket Stock",
+        "canonical": "#f2eee6",
+        "oklch": "oklch(95% 0.011 85)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#413f3c",
+          "#5f5d59",
+          "#7f7d78",
+          "#a19e98",
+          "#c7c4bd",
+          "#f1eee9"
+        ],
+        "cssVar": "--stock"
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#fbf9f4",
+        "oklch": "oklch(98% 0.007 89)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242423",
+          "#40403e",
+          "#5e5d5b",
+          "#7e7d7a",
+          "#a09e9b",
+          "#c5c4c0",
+          "#efeeeb"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#141012",
+        "oklch": "oklch(18% 0.008 346)",
+        "tonalRamp": [
+          "#0d0a0c",
+          "#272325",
+          "#423e40",
+          "#605c5e",
+          "#7f7c7e",
+          "#a09d9f",
+          "#c6c3c4",
+          "#efeeee"
+        ],
+        "cssVar": "--ink"
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink Grey",
+        "canonical": "#4a3f40",
+        "oklch": "oklch(38% 0.015 12)",
+        "tonalRamp": [
+          "#0f0a0a",
+          "#2a2122",
+          "#473d3e",
+          "#655b5b",
+          "#847a7b",
+          "#a59c9d",
+          "#cac2c2",
+          "#f1edee"
+        ],
+        "cssVar": "--ink-2"
+      },
+      "ink-hover": {
+        "role": "neutral",
+        "displayName": "Ink Hover",
+        "canonical": "#2a2225",
+        "oklch": "oklch(26% 0.013 353)",
+        "tonalRamp": [
+          "#0e0a0b",
+          "#292124",
+          "#453d40",
+          "#635b5e",
+          "#827b7e",
+          "#a39c9f",
+          "#c8c2c4",
+          "#f0eeee"
+        ]
+      },
+      "ink-line": {
+        "role": "neutral",
+        "displayName": "Ink Line",
+        "canonical": "rgba(20, 16, 18, .16)",
+        "oklch": "oklch(18% 0.008 346) / 0.16",
+        "tonalRamp": [
+          "#0d0a0c",
+          "#272325",
+          "#423e40",
+          "#605c5e",
+          "#7f7c7e",
+          "#a09d9f",
+          "#c6c3c4",
+          "#efeeee"
+        ],
+        "cssVar": "--ink-line"
+      },
+      "ink-placeholder": {
+        "role": "neutral",
+        "displayName": "Placeholder Ink",
+        "canonical": "#6b5f60",
+        "oklch": "oklch(50% 0.016 12)",
+        "tonalRamp": [
+          "#0f0a0a",
+          "#2a2222",
+          "#473d3e",
+          "#665a5b",
+          "#857a7b",
+          "#a69b9c",
+          "#cbc1c2",
+          "#f2eded"
+        ]
+      },
+      "on-velvet-2": {
+        "role": "neutral",
+        "displayName": "Velvet Text 2",
+        "canonical": "rgba(242, 238, 230, .78)",
+        "oklch": "oklch(95% 0.011 85) / 0.78",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#413f3c",
+          "#5f5d59",
+          "#7f7d78",
+          "#a19e98",
+          "#c7c4bd",
+          "#f1eee9"
+        ],
+        "cssVar": "--on-velvet-2"
+      },
+      "on-velvet-3": {
+        "role": "neutral",
+        "displayName": "Velvet Text 3",
+        "canonical": "rgba(242, 238, 230, .62)",
+        "oklch": "oklch(95% 0.011 85) / 0.62",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#413f3c",
+          "#5f5d59",
+          "#7f7d78",
+          "#a19e98",
+          "#c7c4bd",
+          "#f1eee9"
+        ],
+        "cssVar": "--on-velvet-3"
+      },
+      "serial-oxblood": {
+        "role": "neutral",
+        "displayName": "Serial Oxblood",
+        "canonical": "#8a2a3a",
+        "oklch": "oklch(44% 0.130 15)",
+        "tonalRamp": [
+          "#1f0004",
+          "#4a0013",
+          "#72192b",
+          "#973a47",
+          "#b65f68",
+          "#d5848b",
+          "#f6aeb3",
+          "#fee8e9"
+        ]
+      },
+      "clipboard-board": {
+        "role": "neutral",
+        "displayName": "Clipboard Board",
+        "canonical": "#2b1a12",
+        "oklch": "oklch(24% 0.031 46)",
+        "tonalRamp": [
+          "#130804",
+          "#301f17",
+          "#4c3b34",
+          "#6a5a52",
+          "#897a73",
+          "#a99b95",
+          "#cdc1bc",
+          "#f3edeb"
+        ]
+      },
+      "rope-crimson": {
         "role": "secondary",
-        "displayName": "Techno Cyan",
+        "displayName": "Rope Crimson",
+        "canonical": "#c22a4c",
+        "oklch": "oklch(54% 0.187 14)",
+        "tonalRamp": [
+          "#1e0004",
+          "#4a0014",
+          "#7a0227",
+          "#aa193e",
+          "#d1435c",
+          "#f06f80",
+          "#ffa9b0",
+          "#ffe8e9"
+        ]
+      },
+      "rope-shadow": {
+        "role": "secondary",
+        "displayName": "Rope Shadow",
+        "canonical": "#7d1129",
+        "oklch": "oklch(38% 0.140 16)",
+        "tonalRamp": [
+          "#1e0004",
+          "#4a0112",
+          "#780c26",
+          "#983845",
+          "#b75e66",
+          "#d58489",
+          "#f6aeb2",
+          "#fee9e9"
+        ]
+      },
+      "uv": {
+        "role": "tertiary",
+        "displayName": "UV Pink",
+        "canonical": "#ff4d8d",
+        "oklch": "oklch(69% 0.218 3)",
+        "tonalRamp": [
+          "#1d0009",
+          "#48001f",
+          "#780238",
+          "#a71a54",
+          "#d53672",
+          "#fe5a92",
+          "#fea7bd",
+          "#ffe8ed"
+        ],
+        "cssVar": "--uv"
+      },
+      "stamp-ink": {
+        "role": "tertiary",
+        "displayName": "Stamp Ink",
+        "canonical": "#b0124f",
+        "oklch": "oklch(49% 0.188 7)",
+        "tonalRamp": [
+          "#1e0007",
+          "#49011c",
+          "#790133",
+          "#ab0d4c",
+          "#cc466c",
+          "#eb718e",
+          "#ffa7b9",
+          "#fee8ec"
+        ]
+      },
+      "rec-red": {
+        "role": "tertiary",
+        "displayName": "Record Red",
+        "canonical": "#b3123c",
+        "oklch": "oklch(49% 0.189 15)",
+        "tonalRamp": [
+          "#1e0004",
+          "#4a0113",
+          "#7b0024",
+          "#ad0c39",
+          "#cf465a",
+          "#ee727e",
+          "#ffa9ae",
+          "#ffe8e9"
+        ]
+      },
+      "print-green": {
+        "role": "neutral",
+        "displayName": "Printed Full",
+        "canonical": "#1d6b43",
+        "oklch": "oklch(47% 0.099 156)",
+        "tonalRamp": [
+          "#000f05",
+          "#002d17",
+          "#024d2b",
+          "#226e46",
+          "#4d8d67",
+          "#75ad8a",
+          "#a1d2b2",
+          "#ddf6e5"
+        ]
+      },
+      "print-amber": {
+        "role": "neutral",
+        "displayName": "Printed Preview",
+        "canonical": "#8a5a00",
+        "oklch": "oklch(51% 0.108 73)",
+        "tonalRamp": [
+          "#130900",
+          "#331f01",
+          "#583800",
+          "#7f5302",
+          "#a17332",
+          "#c0965e",
+          "#e3bd8c",
+          "#ffebd2"
+        ]
+      },
+      "print-violet": {
+        "role": "neutral",
+        "displayName": "Printed Generated",
+        "canonical": "#5a3a8a",
+        "oklch": "oklch(43% 0.129 299)",
+        "tonalRamp": [
+          "#110126",
+          "#2d1050",
+          "#4a2c76",
+          "#684b98",
+          "#876db5",
+          "#a791d2",
+          "#cbb9f3",
+          "#f1ebff"
+        ]
+      },
+      "print-error": {
+        "role": "neutral",
+        "displayName": "Printed Error",
+        "canonical": "#a3123a",
+        "oklch": "oklch(46% 0.175 14)",
+        "tonalRamp": [
+          "#1e0004",
+          "#4a0114",
+          "#7a0227",
+          "#a81e3f",
+          "#c84e61",
+          "#e67784",
+          "#fea9b0",
+          "#ffe8e9"
+        ]
+      },
+      "good": {
+        "role": "neutral",
+        "displayName": "Good",
+        "canonical": "#7ee0a8",
+        "oklch": "oklch(83% 0.123 157)",
+        "tonalRamp": [
+          "#000f06",
+          "#022c18",
+          "#174b30",
+          "#2e6c4a",
+          "#468e66",
+          "#5fb383",
+          "#7bdca5",
+          "#cbfddd"
+        ],
+        "cssVar": "--good"
+      },
+      "warn": {
+        "role": "neutral",
+        "displayName": "Warn",
+        "canonical": "#ffc56b",
+        "oklch": "oklch(86% 0.126 77)",
+        "tonalRamp": [
+          "#130900",
+          "#332000",
+          "#553a0a",
+          "#785720",
+          "#9d7535",
+          "#c4954a",
+          "#f1b963",
+          "#ffecd0"
+        ],
+        "cssVar": "--warn"
+      },
+      "bad": {
+        "role": "neutral",
+        "displayName": "Bad",
+        "canonical": "#ff8a8a",
+        "oklch": "oklch(76% 0.142 21)",
+        "tonalRamp": [
+          "#1c0203",
+          "#421013",
+          "#68282a",
+          "#904243",
+          "#ba5d5e",
+          "#e67a7a",
+          "#ffaaa8",
+          "#ffe8e7"
+        ],
+        "cssVar": "--bad"
+      },
+      "band-techno": {
+        "role": "tertiary",
+        "displayName": "Wristband Techno",
         "canonical": "#22e0ff",
         "oklch": "oklch(83% 0.142 213)",
         "tonalRamp": [
-          "#000f14",
-          "#002c37",
-          "#004d5e",
-          "#007188",
-          "#0096b3",
-          "#36b7cf",
-          "#84d8ea",
-          "#c2faff"
-        ]
+          "#000e11",
+          "#012931",
+          "#014854",
+          "#066979",
+          "#058da1",
+          "#00b2cb",
+          "#1edbf9",
+          "#d1f6ff"
+        ],
+        "cssVar": "--genre (when chosen)"
       },
-      "genre-hardtechno": {
-        "role": "secondary",
-        "displayName": "Hard Techno Magenta",
+      "band-hardtechno": {
+        "role": "tertiary",
+        "displayName": "Wristband Hard Techno",
         "canonical": "#ff2d78",
         "oklch": "oklch(66% 0.241 7)",
         "tonalRamp": [
           "#1e0007",
-          "#4b001c",
-          "#7d0034",
-          "#b4004e",
-          "#eb106a",
-          "#ff6790",
-          "#ff9eb9",
-          "#ffd3e3"
-        ]
+          "#49011b",
+          "#790232",
+          "#ad034b",
+          "#e11866",
+          "#ff5c89",
+          "#fea8b9",
+          "#fee8ec"
+        ],
+        "cssVar": "--genre (when chosen)"
       },
-      "genre-house": {
-        "role": "secondary",
-        "displayName": "House Amber",
+      "band-house": {
+        "role": "tertiary",
+        "displayName": "Wristband House",
         "canonical": "#ffb020",
         "oklch": "oklch(81% 0.165 75)",
         "tonalRamp": [
-          "#150800",
-          "#391e00",
-          "#613700",
-          "#8c5200",
-          "#b96f00",
-          "#d59836",
-          "#f0c07d",
-          "#ffe9bc"
-        ]
+          "#130900",
+          "#331f00",
+          "#573901",
+          "#7e5404",
+          "#a77102",
+          "#d28f08",
+          "#ffb334",
+          "#feebd2"
+        ],
+        "cssVar": "--genre (when chosen)"
       },
-      "genre-metal": {
-        "role": "secondary",
-        "displayName": "Metal Red",
+      "band-metal": {
+        "role": "tertiary",
+        "displayName": "Wristband Metal",
         "canonical": "#ff4d5e",
         "oklch": "oklch(68% 0.213 20)",
         "tonalRamp": [
-          "#1d0103",
-          "#490811",
-          "#7a1422",
-          "#af2235",
-          "#e5344b",
-          "#fd7278",
-          "#ffa6a6",
-          "#ffd7d6"
-        ]
+          "#1e0003",
+          "#4a010d",
+          "#7c001c",
+          "#aa1b32",
+          "#d9384a",
+          "#ff626c",
+          "#feaaaa",
+          "#ffe8e8"
+        ],
+        "cssVar": "--genre (when chosen)"
       },
-      "genre-rock": {
-        "role": "secondary",
-        "displayName": "Rock Orange",
+      "band-rock": {
+        "role": "tertiary",
+        "displayName": "Wristband Rock",
         "canonical": "#ff8a3d",
         "oklch": "oklch(75% 0.167 51)",
         "tonalRamp": [
-          "#180500",
-          "#401700",
-          "#6c2d00",
-          "#9b4400",
-          "#cc5d00",
-          "#e68a53",
-          "#ffb68d",
-          "#ffe2c5"
-        ]
+          "#180600",
+          "#3d1801",
+          "#662d02",
+          "#934403",
+          "#be5f1b",
+          "#ea7c33",
+          "#ffaf80",
+          "#ffeade"
+        ],
+        "cssVar": "--genre (when chosen)"
       },
-      "genre-dubstep": {
-        "role": "secondary",
-        "displayName": "Dubstep Violet",
+      "band-dubstep": {
+        "role": "tertiary",
+        "displayName": "Wristband Dubstep",
         "canonical": "#a855f7",
         "oklch": "oklch(63% 0.233 304)",
         "tonalRamp": [
-          "#11041e",
-          "#30124c",
-          "#54247f",
-          "#7a38b7",
-          "#a24fef",
-          "#bf83ff",
-          "#ddb1ff",
-          "#fcdfff"
-        ]
+          "#130025",
+          "#330057",
+          "#56108a",
+          "#782fb7",
+          "#9c4be7",
+          "#b97afe",
+          "#d3b2ff",
+          "#f2eaff"
+        ],
+        "cssVar": "--genre (when chosen)"
       },
-      "genre-dnb": {
-        "role": "secondary",
-        "displayName": "Drum & Bass Green",
+      "band-dnb": {
+        "role": "tertiary",
+        "displayName": "Wristband Drum & Bass",
         "canonical": "#3ddc97",
         "oklch": "oklch(80% 0.164 160)",
         "tonalRamp": [
-          "#001006",
-          "#002f18",
-          "#00522e",
-          "#007745",
-          "#009e5f",
-          "#4dbe88",
-          "#8eddb3",
-          "#c8fddf"
-        ]
+          "#000f06",
+          "#012c1a",
+          "#034d30",
+          "#017047",
+          "#059561",
+          "#27ba7d",
+          "#4de39f",
+          "#c4ffdd"
+        ],
+        "cssVar": "--genre (when chosen)"
       },
-      "genre-electro": {
-        "role": "secondary",
-        "displayName": "Electro Lime",
+      "band-electro": {
+        "role": "tertiary",
+        "displayName": "Wristband Electro",
         "canonical": "#c8ff3d",
         "oklch": "oklch(93% 0.215 125)",
         "tonalRamp": [
-          "#070e00",
-          "#1b2c00",
-          "#324c00",
-          "#4b6f00",
-          "#669500",
-          "#8db620",
-          "#b6d876",
-          "#e1fab8"
-        ]
+          "#080e00",
+          "#1d2900",
+          "#354700",
+          "#4f6801",
+          "#6a8b02",
+          "#87af14",
+          "#a8d82a",
+          "#dbfe9e"
+        ],
+        "cssVar": "--genre (when chosen)"
       },
-      "genre-ambient": {
-        "role": "secondary",
-        "displayName": "Ambient Periwinkle",
+      "band-ambient": {
+        "role": "tertiary",
+        "displayName": "Wristband Ambient",
         "canonical": "#7aa2ff",
         "oklch": "oklch(72% 0.143 265)",
         "tonalRamp": [
-          "#050a1a",
-          "#162343",
-          "#2a3f72",
-          "#405ea4",
-          "#597ed6",
-          "#82a3ed",
-          "#aec9ff",
-          "#dbefff"
-        ]
-      },
-      "hairline": {
-        "role": "neutral",
-        "displayName": "Hairline"
-      },
-      "hairline-strong": {
-        "role": "neutral",
-        "displayName": "Hairline Strong"
-      },
-      "console-glass": {
-        "role": "neutral",
-        "displayName": "Console Glass"
-      },
-      "orbital-glass": {
-        "role": "neutral",
-        "displayName": "Orbital Glass"
-      },
-      "well": {
-        "role": "neutral",
-        "displayName": "Well"
+          "#030922",
+          "#10204c",
+          "#263c73",
+          "#3f5a9c",
+          "#597ac8",
+          "#749bf5",
+          "#a9c4fe",
+          "#e7effe"
+        ],
+        "cssVar": "--genre (when chosen)"
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Display",
-        "purpose": "Now-playing track title only; gradient text."
+        "displayName": "Display (--s-1)",
+        "purpose": "The now-playing title on the ticket; the welcome line before a set."
       },
       "headline": {
-        "displayName": "Headline",
-        "purpose": "Wordmark and overlay heading."
+        "displayName": "Headline (--s-2)",
+        "purpose": "Section heads on velvet, ticket field values, the door-check heading."
       },
       "title": {
-        "displayName": "Title",
-        "purpose": "Track titles, genre names."
+        "displayName": "Title (--s-3)",
+        "purpose": "Run-sheet stub titles and serials, the stub genre, wordmark, UV stamp."
+      },
+      "label-lg": {
+        "displayName": "Label Large (--s-4)",
+        "purpose": "Wristband names, the brass button, indexes, the clock."
+      },
+      "label": {
+        "displayName": "Label (--s-5)",
+        "purpose": "Every small printed line: codes, field names, buttons, door sign, switches, facts."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running text, artist line, hints."
+        "purpose": "Descriptions, artists, transition reasons, hints. System face, never uppercase."
       },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Buttons, panel heads, captions; uppercase tracked."
-      },
-      "readout": {
-        "displayName": "Readout",
-        "purpose": "BPM/key/Camelot/energy meters, cyan."
-      },
-      "mono": {
-        "displayName": "Mono",
-        "purpose": "Clocks, pills, metadata, logs, input text."
+      "sheet": {
+        "displayName": "Sheet",
+        "purpose": "The writable guest list on its 24px rule pitch, and the door-check log."
       }
     },
     "shadows": [
       {
-        "name": "console-float",
-        "value": "0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05)",
-        "purpose": "Club panels."
+        "name": "ticket-drop",
+        "value": "drop-shadow(0 26px 34px rgba(8, 1, 3, .55)) drop-shadow(0 3px 4px rgba(8, 1, 3, .4))",
+        "purpose": "The main ticket, as a filter so the perforation notches cast correctly."
       },
       {
-        "name": "orbital-float",
-        "value": "0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06), 0 0 50px rgba(120,90,255,.08)",
-        "purpose": "Space panels."
+        "name": "lifted-paper",
+        "value": "0 14px 26px rgba(8, 1, 3, .45)",
+        "purpose": "The run-sheet stub playing now."
       },
       {
-        "name": "dialog-lift",
-        "value": "0 30px 90px rgba(0,0,0,.7), 0 0 60px rgba(168,85,247,.12)",
-        "purpose": "Production overlay card."
+        "name": "clipboard",
+        "value": "0 0 0 10px #2b1a12, 0 0 0 11px rgba(201, 161, 74, .35), 0 24px 44px rgba(8, 1, 3, .55)",
+        "purpose": "Hardboard ring, brass edge and board shadow around the guest list."
       },
       {
-        "name": "magenta-throw",
-        "value": "0 10px 34px rgba(255,45,120,.4)",
-        "purpose": "Play button; softer 0 14px 40px rgba(255,45,120,.3) under Mix it."
+        "name": "brass-plate",
+        "value": "inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(0, 0, 0, .2), 0 8px 22px rgba(0, 0, 0, .35)",
+        "purpose": "The brass button; the clip uses the inset pair with 0 4px 8px rgba(8, 1, 3, .45)."
       },
       {
-        "name": "genre-throw",
-        "value": "0 12px 36px color-mix(in srgb, var(--genre) 35%, transparent)",
-        "purpose": "Instant button and selected genre chip."
+        "name": "worn-band",
+        "value": "0 10px 22px rgba(8, 1, 3, .45), 0 0 0 calc(var(--pulse) * 4px) color-mix(in srgb, var(--g) 40%, transparent)",
+        "purpose": "The chosen wristband, lifted, with its pulse ring."
       },
       {
-        "name": "readout-glow",
-        "value": "0 0 12px rgba(34,224,255,.9)",
-        "purpose": "Slider thumbs, live dots."
+        "name": "stub",
+        "value": "0 10px 22px rgba(20, 16, 18, .28), 0 0 0 calc(var(--pulse) * 5px) color-mix(in srgb, var(--genre) 35%, transparent)",
+        "purpose": "The ticket stub button breathing in the genre colour."
       },
       {
-        "name": "focus-halo",
-        "value": "0 0 0 3px rgba(34,224,255,.1)",
-        "purpose": "Focused fields, with a 50% cyan border."
+        "name": "pulse-ring-ink",
+        "value": "0 0 0 calc(var(--pulse) * 7px) rgba(20, 16, 18, .12)",
+        "purpose": "The play button on the beat."
+      },
+      {
+        "name": "floating-card",
+        "value": "0 30px 80px rgba(0, 0, 0, .6)",
+        "purpose": "The door-check dialog card."
+      },
+      {
+        "name": "toast",
+        "value": "0 14px 40px rgba(0, 0, 0, .5)",
+        "purpose": "The stock toast at the bottom of the door."
+      },
+      {
+        "name": "post-cap",
+        "value": "0 3px 6px rgba(8, 1, 3, .5)",
+        "purpose": "Brass stanchion caps."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 2px var(--velvet-deep), 0 0 0 4px var(--stock)",
+        "purpose": "Focus on velvet; on paper it becomes 0 0 0 2px var(--stock), 0 0 0 4px var(--ink)."
       }
     ],
     "motion": [
       {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "The one easing for gestures: tear, stamp, tilt, band lift, toast, stub slide."
+      },
+      {
+        "name": "pulse",
+        "value": "--pulse: 0..1, written each frame by the audio loop from the kick",
+        "purpose": "Pulse-driven: curtain sheen, foil opacity, rope stretch (scaleY 1 + pulse * .12 over .12s linear), pulse rings, stamp glow. Idle when nothing plays."
+      },
+      {
+        "name": "pointer",
+        "value": "--fx / --fy: 0..1 pointer position; --tilt-x / --tilt-y up to 4deg / 5deg",
+        "purpose": "Gesture-driven: foil angle, curtain sheen position and ticket tilt (.5s ease-out). Fine pointers only, never under reduced motion."
+      },
+      {
         "name": "press",
-        "value": "transform .08s ease",
-        "purpose": "Button lift/press."
+        "value": ".08s",
+        "purpose": "Button press: translateY(1px) or scale(.96)."
       },
       {
         "name": "state",
         "value": ".15s",
-        "purpose": "Border, background, shadow and filter changes."
+        "purpose": "Colour, border and background changes on hover."
       },
       {
         "name": "rise",
-        "value": "rise .25s ease both",
-        "purpose": "List items entering."
+        "value": ".3s ease-out",
+        "purpose": "A guest-list row arriving (opacity and 4px rise), once."
       },
       {
-        "name": "theme-fade",
-        "value": "opacity .7s ease",
-        "purpose": "Space scene fading in/out on theme switch."
+        "name": "stamp",
+        "value": ".45s ease-out",
+        "purpose": "The UV stamp landing (scale 1.7 to 1 at -14deg), once, when the set starts."
       },
       {
-        "name": "ambient-scene",
-        "value": "18–44s linear/ease-in-out infinite",
-        "purpose": "Orbits, planet drift, starfield; disabled under reduced motion."
+        "name": "run-sheet",
+        "value": ".5s ease-out",
+        "purpose": "Stubs sliding to playing (6px right) or torn off (14px left, -.9deg, 55%)."
       },
       {
-        "name": "live-pulse",
-        "value": "1.2–3.2s ease-in-out infinite",
-        "purpose": "Recording, live dot and party glow."
+        "name": "tear",
+        "value": ".7s ease-out",
+        "purpose": "The ticket stub tearing (18px, 10px, 7deg) while an instant set is fetched."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce)",
+        "purpose": "Removes every animation and transition; the ticket keeps its static -1.1deg tilt. Nothing loops idly in any mode."
       }
     ],
     "breakpoints": [
       {
         "name": "phone",
-        "value": "640px"
+        "value": "720px",
+        "purpose": "max-width: stub under the ticket body, horizontal perforation, 2-up wristbands and fields, full-width switches, door keeps Share only."
       },
       {
-        "name": "scene-compact",
-        "value": "900px"
-      },
-      {
-        "name": "grid-stack",
-        "value": "1020px"
-      },
-      {
-        "name": "container-max",
-        "value": "1320px"
+        "name": "workspace-stack",
+        "value": "1020px",
+        "purpose": "max-width: guest list, run sheet and side studio stack to one column."
       }
     ]
   },
   "components": [
     {
-      "name": "Button",
+      "name": "Brass Button",
       "kind": "button",
-      "refersTo": "button",
-      "description": "Default hardware button: faint gradient, hairline, shouted label.",
-      "html": "<button class=\"ds-btn\">+ add</button>",
-      "css": ".ds-btn{font-family:var(--sans,system-ui);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:12px 18px;border-radius:12px;cursor:pointer;color:var(--txt,#ecebf4);border:1px solid var(--line-2,rgba(255,255,255,.18));transition:transform .08s ease,border-color .15s,box-shadow .15s,filter .15s;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}.ds-btn:hover{border-color:rgba(255,255,255,.34);transform:translateY(-1px)}.ds-btn:active{transform:scale(.985)}.ds-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(34,224,255,.25);border-color:rgba(34,224,255,.6)}"
+      "refersTo": "button-brass",
+      "description": "The one main action on a surface (Mix the list): a turned-brass plate with ink lettering.",
+      "html": "<div class=\"ds-velvet\"><button class=\"ds-btn-brass\" type=\"button\">Mix the list</button></div>",
+      "css": ".ds-velvet { padding: 20px; background: var(--velvet, #3a0d14); } .ds-btn-brass { width: 100%; padding: 16px; border: 0; border-radius: 4px; cursor: pointer; font: 900 var(--s-4, 16px)/1 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); letter-spacing: .22em; text-transform: uppercase; color: var(--ink, #141012); background: linear-gradient(180deg, var(--brass-hi, #f1d48a) 0%, var(--brass, #c9a14a) 55%, #a98232 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(0, 0, 0, .2), 0 8px 22px rgba(0, 0, 0, .35); transition: filter .15s, transform .08s; } .ds-btn-brass:hover { filter: brightness(1.07); } .ds-btn-brass:active { transform: translateY(1px); } .ds-btn-brass:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--velvet-deep, #24070c), 0 0 0 4px var(--stock, #f2eee6); }"
     },
     {
-      "name": "Ghost Button",
+      "name": "Line Button",
       "kind": "button",
-      "refersTo": "button-ghost",
-      "description": "Secondary actions: flat 3% fill.",
-      "html": "<button class=\"ds-btn-ghost\">demo</button>",
-      "css": ".ds-btn-ghost{font-family:var(--sans,system-ui);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:12px 18px;border-radius:12px;cursor:pointer;color:var(--txt,#ecebf4);border:1px solid var(--line-2,rgba(255,255,255,.18));transition:transform .08s ease,border-color .15s,box-shadow .15s,filter .15s;background:rgba(255,255,255,.03)}.ds-btn-ghost:hover{border-color:rgba(255,255,255,.34);transform:translateY(-1px)}.ds-btn-ghost:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(34,224,255,.25)}"
+      "refersTo": "button-line",
+      "description": "Every secondary action: a brass hairline on velvet, an ink hairline on paper.",
+      "html": "<div class=\"ds-velvet\"><button class=\"ds-btn-line\" type=\"button\">Share set</button> <button class=\"ds-btn-line\" type=\"button\" disabled>Install app</button></div><div class=\"ds-paper\"><button class=\"ds-btn-line ds-on-paper\" type=\"button\">Add</button> <button class=\"ds-btn-line ds-on-paper\" type=\"button\">Demo</button></div>",
+      "css": ".ds-velvet { padding: 20px; background: var(--velvet, #3a0d14); } .ds-paper { padding: 20px; background: var(--stock, #f2eee6); } .ds-btn-line { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 3px; cursor: pointer; white-space: nowrap; font: 700 var(--s-5, 13px)/1 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); letter-spacing: .16em; text-transform: uppercase; color: var(--stock, #f2eee6); background: transparent; border: 1px solid var(--brass-line, rgba(201, 161, 74, .42)); transition: border-color .15s, background .15s, transform .08s; } .ds-btn-line:hover:not(:disabled) { border-color: var(--brass, #c9a14a); background: rgba(201, 161, 74, .1); } .ds-btn-line:active:not(:disabled) { transform: translateY(1px); } .ds-btn-line:disabled { opacity: .4; cursor: not-allowed; } .ds-btn-line:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--velvet-deep, #24070c), 0 0 0 4px var(--stock, #f2eee6); } .ds-on-paper { color: var(--ink, #141012); border-color: rgba(20, 16, 18, .3); } .ds-on-paper:hover:not(:disabled) { border-color: var(--ink, #141012); background: rgba(20, 16, 18, .06); } .ds-on-paper:focus-visible { box-shadow: 0 0 0 2px var(--stock, #f2eee6), 0 0 0 4px var(--ink, #141012); }"
     },
     {
-      "name": "Mix It",
-      "kind": "button",
-      "refersTo": "button-mix",
-      "description": "The primary build action: full-width brand gradient with a magenta throw.",
-      "html": "<button class=\"ds-btn-mix\">◈ mix it</button>",
-      "css": ".ds-btn-mix{font-family:var(--sans,system-ui);width:100%;padding:18px;font-size:13px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;border:none;border-radius:12px;cursor:pointer;color:#08080f;background:linear-gradient(100deg,#ff2d78,#a855f7 52%,#22e0ff);box-shadow:0 14px 40px rgba(255,45,120,.3);transition:filter .15s,box-shadow .15s,transform .08s}.ds-btn-mix:hover{filter:brightness(1.08);box-shadow:0 16px 46px rgba(34,224,255,.3);transform:translateY(-1px)}.ds-btn-mix:focus-visible{outline:2px solid #22e0ff;outline-offset:3px}"
-    },
-    {
-      "name": "Instant Set",
-      "kind": "button",
-      "refersTo": "button-instant",
-      "description": "One-tap genre set; burns in the live genre colour.",
-      "html": "<button class=\"ds-btn-instant\">⚡ instant metal set</button>",
-      "css": ".ds-btn-instant{font-family:var(--sans,system-ui);padding:15px 22px;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;border:none;border-radius:12px;cursor:pointer;color:#08080f;background:linear-gradient(100deg,var(--genre,#ff4d5e),color-mix(in srgb,var(--genre,#ff4d5e) 45%,#fff));box-shadow:0 12px 36px color-mix(in srgb,var(--genre,#ff4d5e) 35%,transparent);transition:filter .15s,transform .08s}.ds-btn-instant:hover{filter:brightness(1.08);transform:translateY(-1px)}.ds-btn-instant:focus-visible{outline:2px solid #fff;outline-offset:3px}"
-    },
-    {
-      "name": "Play",
-      "kind": "button",
-      "refersTo": "button-play",
-      "description": "Round transport play button with a magenta throw.",
-      "html": "<button class=\"ds-btn-play\" aria-label=\"Play\">▶</button>",
-      "css": ".ds-btn-play{width:58px;height:58px;border-radius:50%;border:none;display:grid;place-items:center;font-size:18px;color:#fff;cursor:pointer;background:linear-gradient(140deg,#ff2d78,#a855f7);box-shadow:0 10px 34px rgba(255,45,120,.4);transition:filter .15s,transform .08s}.ds-btn-play:hover{filter:brightness(1.1);transform:translateY(-1px)}.ds-btn-play:focus-visible{outline:2px solid #22e0ff;outline-offset:3px}"
-    },
-    {
-      "name": "Genre Chip",
-      "kind": "chip",
-      "refersTo": "chip-genre",
-      "description": "Genre selector tile; selected state takes the genre colour.",
-      "html": "<div class=\"ds-genres\"><button class=\"ds-genre\" style=\"--g:#22e0ff\"><span class=\"ds-g-icon\">◢</span><span class=\"ds-g-name\">Techno</span><span class=\"ds-g-bpm\">128–142 bpm</span></button><button class=\"ds-genre on\" style=\"--g:#ff4d5e\"><span class=\"ds-g-icon\">🤘</span><span class=\"ds-g-name\">Metal</span><span class=\"ds-g-bpm\">150–180 bpm</span></button></div>",
-      "css": ".ds-genres{display:flex;gap:10px}.ds-genre{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:14px;cursor:pointer;min-width:130px;background:rgba(255,255,255,.03);color:#ecebf4;border:1px solid rgba(255,255,255,.085);font-family:Inter,system-ui,sans-serif;transition:transform .1s ease,border-color .15s,background .15s,box-shadow .15s}.ds-genre:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--g) 55%,transparent)}.ds-genre:focus-visible{outline:none;box-shadow:0 0 0 2px var(--g)}.ds-g-icon{grid-row:span 2;font-size:22px;line-height:1;color:var(--g);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--g) 60%,transparent))}.ds-g-name{font-weight:800;font-size:13px}.ds-g-bpm{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#5d5b70}.ds-genre.on{border-color:var(--g);background:color-mix(in srgb,var(--g) 13%,rgba(255,255,255,.02));box-shadow:0 0 0 1px var(--g),0 10px 30px color-mix(in srgb,var(--g) 26%,transparent)}.ds-genre.on .ds-g-bpm{color:var(--g)}"
-    },
-    {
-      "name": "Segmented Length",
+      "name": "Ticket Stub Button",
       "kind": "custom",
-      "refersTo": "input",
-      "description": "Quick / Club / Full songs length switch in a recessed well.",
-      "html": "<div class=\"ds-seg\"><button>Quick<small>~30 s per track</small></button><button class=\"on\">Club<small>~2 min per track</small></button><button>Full songs<small>whole tracks, mixed</small></button></div>",
-      "css": ".ds-seg{display:inline-flex;padding:4px;gap:4px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.085)}.ds-seg button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 14px;border-radius:10px;border:0;cursor:pointer;background:transparent;color:#8b89a1;font:800 11px/1.2 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:background .15s,color .15s}.ds-seg small{font:500 10px/1.2 ui-monospace,Menlo,monospace;letter-spacing:0;text-transform:none;color:#5d5b70}.ds-seg button:hover{color:#ecebf4}.ds-seg button:focus-visible{outline:2px solid #22e0ff;outline-offset:1px}.ds-seg button.on{background:rgba(255,255,255,.09);color:#ecebf4;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.ds-seg button.on small{color:var(--genre,#ff4d5e)}"
+      "refersTo": "button-stub",
+      "description": "The perforated right end of the admission ticket and the primary action: tear for an instant set. The genre prints in its wristband colour and the plate breathes on the kick.",
+      "html": "<div class=\"ds-velvet\"><div class=\"ds-stub\"><button class=\"ds-stub-btn\" type=\"button\"><span class=\"ds-stub-cta\">Tear for an instant</span><span class=\"ds-stub-what\">techno</span><span class=\"ds-stub-cta\">set</span></button></div></div>",
+      "css": ".ds-velvet { padding: 24px; background: var(--velvet, #3a0d14); } .ds-stub { position: relative; width: 190px; padding: 22px 14px; border-radius: 0 8px 8px 0; background: linear-gradient(180deg, rgba(255, 255, 255, .5), transparent 22%), var(--stock, #f2eee6); -webkit-mask: radial-gradient(circle 14px at 0 0, transparent 13.5px, #000 14px) top left / 100% 51% no-repeat, radial-gradient(circle 14px at 0 100%, transparent 13.5px, #000 14px) bottom left / 100% 51% no-repeat; mask: radial-gradient(circle 14px at 0 0, transparent 13.5px, #000 14px) top left / 100% 51% no-repeat, radial-gradient(circle 14px at 0 100%, transparent 13.5px, #000 14px) bottom left / 100% 51% no-repeat; transition: transform .7s cubic-bezier(.16, 1, .3, 1); } .ds-stub::before { content: ''; position: absolute; left: -1px; top: 18px; bottom: 18px; width: 2px; background: radial-gradient(circle, rgba(20, 16, 18, .38) 1.2px, transparent 1.6px) 0 0 / 2px 9px repeat-y; } .ds-stub:has(.ds-stub-btn:active) { transform: translate(18px, 10px) rotate(7deg); } .ds-stub-btn { display: grid; gap: 4px; justify-items: center; width: 100%; padding: 18px 10px; cursor: pointer; border: 0; border-radius: 6px; color: var(--stock, #f2eee6); background: var(--ink, #141012); box-shadow: 0 10px 22px rgba(20, 16, 18, .28), 0 0 0 calc(var(--pulse, 0) * 5px) color-mix(in srgb, var(--genre, #22e0ff) 35%, transparent); transition: transform .12s, background .15s; } .ds-stub-btn:hover { background: #2a2225; transform: translateY(-2px); } .ds-stub-btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--stock, #f2eee6), 0 0 0 4px var(--ink, #141012); } .ds-stub-cta { font: 700 var(--s-5, 13px)/1.1 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); letter-spacing: .18em; text-transform: uppercase; opacity: .8; } .ds-stub-what { font: 900 var(--s-3, 22px)/1 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); letter-spacing: .04em; text-transform: uppercase; color: var(--genre, #22e0ff); }"
     },
     {
-      "name": "Text Field",
-      "kind": "input",
-      "refersTo": "input",
-      "description": "Recessed mono field with a cyan focus halo.",
-      "html": "<input class=\"ds-input\" placeholder=\"auto\" value=\"\" />",
-      "css": ".ds-input{background:rgba(0,0,0,.35);color:#ecebf4;border:1px solid rgba(255,255,255,.085);border-radius:10px;padding:9px 11px;font-family:ui-monospace,Menlo,monospace;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}.ds-input::placeholder{color:#5d5b70}.ds-input:focus,.ds-input:focus-visible{border-color:rgba(34,224,255,.5);box-shadow:0 0 0 3px rgba(34,224,255,.1)}"
-    },
-    {
-      "name": "Meter",
-      "kind": "card",
-      "refersTo": "meter",
-      "description": "Hardware readout tile: cyan mono number over a tracked caption.",
-      "html": "<div class=\"ds-meters\"><div class=\"ds-meter\"><b>150</b><span>bpm</span></div><div class=\"ds-meter\"><b>2A</b><span>camelot</span></div></div>",
-      "css": ".ds-meters{display:flex;gap:8px}.ds-meter{min-width:74px;padding:10px 12px;border-radius:14px;text-align:center;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.085)}.ds-meter b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:700;color:#22e0ff;letter-spacing:-.02em}.ds-meter span{display:block;margin-top:3px;font-family:Inter,system-ui,sans-serif;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#5d5b70}"
-    },
-    {
-      "name": "Status Pill",
+      "name": "Wristband Chip",
       "kind": "chip",
-      "refersTo": "pill-status",
-      "description": "Mono uppercase status; green/amber/red tints for ready/busy/error.",
-      "html": "<span class=\"ds-pill on\">set ready</span> <span class=\"ds-pill busy\">producing</span>",
-      "css": ".ds-pill{font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.18);color:#8b89a1;background:rgba(255,255,255,.03);white-space:nowrap}.ds-pill.on{color:#3ddc97;border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.08)}.ds-pill.busy{color:#ffb020;border-color:rgba(255,176,32,.4);background:rgba(255,176,32,.08)}"
+      "refersTo": "wristband",
+      "description": "One flat Tyvek band per genre in a radiogroup: squared snap tab with a flat rivet, printed name and BPM range. Unchosen bands are knocked back; the chosen band is worn.",
+      "html": "<div class=\"ds-velvet\"><div class=\"ds-bands\" role=\"radiogroup\" aria-label=\"Genre\"><button class=\"ds-band ds-on\" role=\"radio\" aria-checked=\"true\" style=\"--g:#22e0ff\"><span class=\"ds-g-text\"><span class=\"ds-g-name\">Techno</span><span class=\"ds-g-bpm\">128–134 BPM</span></span></button><button class=\"ds-band\" role=\"radio\" aria-checked=\"false\" style=\"--g:#ffb020\"><span class=\"ds-g-text\"><span class=\"ds-g-name\">House</span><span class=\"ds-g-bpm\">120–126 BPM</span></span></button><button class=\"ds-band\" role=\"radio\" aria-checked=\"false\" style=\"--g:#a855f7\"><span class=\"ds-g-text\"><span class=\"ds-g-name\">Dubstep</span><span class=\"ds-g-bpm\">140 BPM</span></span></button></div></div>",
+      "css": ".ds-velvet { padding: 24px; background: var(--velvet, #3a0d14); } .ds-bands { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 14px; } .ds-band { position: relative; display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px 0 0; cursor: pointer; text-align: left; border: 0; border-radius: 3px; overflow: hidden; color: var(--ink, #141012); background: var(--g); filter: saturate(.55) brightness(.8); transition: filter .2s, transform .25s cubic-bezier(.16, 1, .3, 1), box-shadow .2s; } .ds-band::before { content: ''; flex: none; align-self: stretch; width: 30px; background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .85) 0 4px, rgba(20, 16, 18, .35) 4.5px 5.5px, transparent 6px), rgba(20, 16, 18, .16); border-right: 1px dashed rgba(20, 16, 18, .3); } .ds-band:hover { filter: saturate(.85) brightness(.95); transform: translateY(-2px); } .ds-band.ds-on { filter: none; transform: translateY(-3px) rotate(-1deg); box-shadow: 0 10px 22px rgba(8, 1, 3, .45), 0 0 0 calc(var(--pulse, 0) * 4px) color-mix(in srgb, var(--g) 40%, transparent); } .ds-band:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--velvet-deep, #24070c), 0 0 0 4px var(--stock, #f2eee6); } .ds-g-text { display: grid; gap: 2px; min-width: 0; } .ds-g-name { font: 900 var(--s-4, 16px)/1 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; } .ds-g-bpm { font: 700 12px/1 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); letter-spacing: .12em; opacity: .78; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Scene / Length Switch",
+      "kind": "nav",
+      "refersTo": "segmented-option",
+      "description": "Segmented radiogroup in a brass hairline box; each option is a printed label over a small system-face hint. The chosen option is brass with ink.",
+      "html": "<div class=\"ds-velvet\"><div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Scene\"><button role=\"radio\" aria-checked=\"true\" class=\"ds-on\">Global<small>any language</small></button><button role=\"radio\" aria-checked=\"false\">Bollywood<small>Hindi · Punjabi</small></button><button role=\"radio\" aria-checked=\"false\">Latin<small>Spanish · reggaeton</small></button></div></div>",
+      "css": ".ds-velvet { padding: 24px; background: var(--velvet, #3a0d14); } .ds-seg { display: inline-flex; border: 1px solid var(--brass-line, rgba(201, 161, 74, .42)); border-radius: 4px; overflow: hidden; } .ds-seg button { display: grid; gap: 3px; text-align: left; padding: 9px 14px; border: 0; border-left: 1px solid var(--brass-line, rgba(201, 161, 74, .42)); cursor: pointer; background: transparent; color: var(--on-velvet-2, rgba(242, 238, 230, .78)); font: 800 var(--s-5, 13px)/1 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); letter-spacing: .16em; text-transform: uppercase; transition: background .15s, color .15s; } .ds-seg button:first-child { border-left: 0; } .ds-seg button small { font: 500 12px/1.2 var(--text, system-ui, sans-serif); letter-spacing: 0; text-transform: none; color: var(--on-velvet-3, rgba(242, 238, 230, .62)); } .ds-seg button:hover { color: var(--stock, #f2eee6); } .ds-seg button.ds-on { background: linear-gradient(180deg, var(--brass-hi, #f1d48a), var(--brass, #c9a14a)); color: var(--ink, #141012); } .ds-seg button.ds-on small { color: rgba(20, 16, 18, .75); } .ds-seg button:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--stock, #f2eee6); }"
+    },
+    {
+      "name": "Run-Sheet Stub",
+      "kind": "card",
+      "refersTo": "run-sheet-stub",
+      "description": "One track on tonight's run: a perforated serial column, the title, printed facts and the transition out. The playing stub wears the foil rim; a played stub is torn off its serial.",
+      "html": "<div class=\"ds-velvet\"><ol class=\"ds-run\"><li class=\"ds-pi ds-past\"><span class=\"ds-pi-num\">01</span><div class=\"ds-pi-body\"><span class=\"ds-pi-title\">Doppler</span><span class=\"ds-pi-artist\">Charlotte de Witte</span><p class=\"ds-pi-facts\"><b class=\"ds-f-full\">Full</b><i>·</i>2:04<i>·</i>132 BPM<i>·</i>8A</p></div></li><li class=\"ds-pi ds-active\"><span class=\"ds-pi-num\">02</span><div class=\"ds-pi-body\"><span class=\"ds-pi-title\">Kesariya</span><span class=\"ds-pi-artist\">Arijit Singh</span><p class=\"ds-pi-facts\"><b class=\"ds-f-pv\">30 s preview</b><i>·</i>132 BPM<i>·</i>9A</p><p class=\"ds-pi-transition\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 16c4 0 6-8 9-8s5 8 9 8M3 8c4 0 6 8 9 8s5-8 9-8\"/></svg><b>Long blend · 32 bars</b> keys sit one step apart</p></div></li></ol></div>",
+      "css": ".ds-velvet { padding: 24px 24px 24px 34px; background: var(--velvet, #3a0d14); --foil-angle: 140deg; } .ds-run { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .ds-pi { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 14px; align-items: start; padding: 14px 16px 14px 0; border-radius: 4px; color: var(--ink, #141012); background: var(--stock, #f2eee6); transition: transform .5s cubic-bezier(.16, 1, .3, 1), opacity .5s, filter .5s; } .ds-pi::before { content: ''; position: absolute; left: 56px; top: 8px; bottom: 8px; width: 2px; background: radial-gradient(circle, rgba(20, 16, 18, .35) 1.2px, transparent 1.6px) 0 0 / 2px 8px repeat-y; } .ds-pi.ds-active { transform: translateX(6px); box-shadow: 0 14px 26px rgba(8, 1, 3, .45); } .ds-pi.ds-active::after { content: ''; position: absolute; inset: 0; border-radius: 5px; pointer-events: none; padding: 3px; background: conic-gradient(from var(--foil-angle), #ff9ad5, #ffd36b, #8cf7c9, #7fb6ff, #c79bff, #ff9ad5); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .85; } .ds-pi.ds-past { opacity: .55; filter: saturate(.35); transform: translateX(-14px) rotate(-.9deg); -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='40' preserveAspectRatio='none'%3E%3Cpath d='M14 0H6L9 3 4 6 8 9 3 13 7 16 2 20 6 23 3 27 8 30 4 34 9 37 5 40H14Z'/%3E%3C/svg%3E\") 56px 0 / 14px 40px repeat-y, linear-gradient(#000 0 0) 70px 0 / calc(100% - 70px) 100% no-repeat; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='40' preserveAspectRatio='none'%3E%3Cpath d='M14 0H6L9 3 4 6 8 9 3 13 7 16 2 20 6 23 3 27 8 30 4 34 9 37 5 40H14Z'/%3E%3C/svg%3E\") 56px 0 / 14px 40px repeat-y, linear-gradient(#000 0 0) 70px 0 / calc(100% - 70px) 100% no-repeat; } .ds-pi:hover:not(.ds-past) { transform: translateX(3px); } .ds-pi-num { align-self: center; text-align: center; font: 900 var(--s-3, 22px)/1 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); color: #8a2a3a; font-variant-numeric: tabular-nums; } .ds-pi-body { display: grid; gap: 3px; min-width: 0; } .ds-pi-title { font: 900 var(--s-3, 22px)/1.05 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); text-transform: uppercase; letter-spacing: .01em; } .ds-pi-artist { color: var(--ink-2, #4a3f40); font: 14px/1.4 var(--text, system-ui, sans-serif); } .ds-pi-facts { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font: 700 var(--s-5, 13px)/1.2 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2, #4a3f40); font-variant-numeric: tabular-nums; } .ds-pi-facts i { font-style: normal; color: rgba(20, 16, 18, .35); } .ds-f-full { color: #1d6b43; } .ds-f-pv { color: #8a5a00; } .ds-pi-transition { margin: 8px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 13px/1.4 var(--text, system-ui, sans-serif); color: var(--ink-2, #4a3f40); } .ds-pi-transition b { font: 800 var(--s-5, 13px)/1 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--ink, #141012); }"
+    },
+    {
+      "name": "Guest List Clipboard Field",
+      "kind": "input",
+      "refersTo": "clipboard-field",
+      "description": "The writable guest list: a ruled sheet-white field on a stock sheet clipped to a hardboard with a brass clip.",
+      "html": "<div class=\"ds-velvet\"><section class=\"ds-clipboard\"><span class=\"ds-clip\" aria-hidden=\"true\"></span><h3 class=\"ds-cb-head\">Guest list</h3><textarea class=\"ds-field\" rows=\"5\" aria-label=\"Tracklist, one song per line\" placeholder=\"Paste a tracklist — one per line&#10;&#10;Arijit Singh - Kesariya&#10;Bad Bunny - Tití Me Preguntó\"></textarea></section></div>",
+      "css": ".ds-velvet { padding: 40px 34px 34px; background: var(--velvet, #3a0d14); } .ds-clipboard { position: relative; padding: 40px 22px 22px; border-radius: 4px; color: var(--ink, #141012); background: var(--stock, #f2eee6); box-shadow: 0 0 0 10px #2b1a12, 0 0 0 11px rgba(201, 161, 74, .35), 0 24px 44px rgba(8, 1, 3, .55); } .ds-clip { position: absolute; top: -18px; left: 50%; translate: -50% 0; width: 150px; height: 38px; border-radius: 6px 6px 10px 10px; background: linear-gradient(180deg, var(--brass-hi, #f1d48a), var(--brass, #c9a14a) 55%, #9c772b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 4px 8px rgba(8, 1, 3, .45); } .ds-clip::after { content: ''; position: absolute; left: 50%; top: 9px; translate: -50% 0; width: 54px; height: 10px; border-radius: 5px; background: rgba(20, 16, 18, .35); } .ds-cb-head { margin: 0 0 16px; font: 900 var(--s-2, 36px)/1 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); letter-spacing: .02em; text-transform: uppercase; } .ds-field { display: block; width: 100%; box-sizing: border-box; resize: vertical; min-height: 140px; padding: 14px 16px; border: 0; border-radius: 4px; color: var(--ink, #141012); background-color: #fbf9f4; background-image: repeating-linear-gradient(180deg, transparent 0 23px, rgba(20, 16, 18, .1) 23px 24px); background-position: 0 13px; box-shadow: inset 0 0 0 1px var(--ink-line, rgba(20, 16, 18, .16)); font: 14px/24px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; caret-color: var(--brass-lo, #7a5a1e); } .ds-field::placeholder { color: #6b5f60; } .ds-field:hover { box-shadow: inset 0 0 0 1px rgba(20, 16, 18, .3); } .ds-field:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--stock, #f2eee6), 0 0 0 4px var(--ink, #141012); }"
+    },
+    {
+      "name": "Door Sign",
+      "kind": "chip",
+      "refersTo": "door-sign",
+      "description": "The status tag in the door bar: a hairline plate that prints the app's state in words, in good, warn or bad when it changes.",
+      "html": "<div class=\"ds-door\"><span class=\"ds-sign\">booting</span><span class=\"ds-sign ds-ok\">ready</span><span class=\"ds-sign ds-busy\">mixing</span><span class=\"ds-sign ds-err\">offline</span></div>",
+      "css": ".ds-door { display: flex; gap: 10px; flex-wrap: wrap; padding: 14px 20px; background: linear-gradient(180deg, rgba(36, 7, 12, .96), rgba(36, 7, 12, .78)); border-bottom: 1px solid var(--brass-line, rgba(201, 161, 74, .42)); } .ds-sign { font: 700 var(--s-5, 13px)/1 var(--display, 'Big Shoulders Display', 'Arial Narrow', sans-serif); letter-spacing: .16em; text-transform: uppercase; padding: 5px 10px; border: 1px solid var(--brass-line, rgba(201, 161, 74, .42)); border-radius: 3px; color: var(--on-velvet-2, rgba(242, 238, 230, .78)); white-space: nowrap; transition: color .15s, border-color .15s; } .ds-sign:hover { border-color: var(--brass, #c9a14a); } .ds-ok { color: var(--good, #7ee0a8); border-color: rgba(126, 224, 168, .5); } .ds-busy { color: var(--warn, #ffc56b); border-color: rgba(255, 197, 107, .5); } .ds-err { color: var(--bad, #ff8a8a); border-color: rgba(255, 138, 138, .5); }"
     }
   ],
   "narrative": {
-    "northStar": "The Orbital Booth",
-    "overview": "Universal DJ is a DJ booth floating in deep space. A living backdrop (starfield, drifting nebulae, a ringed planet with an astronaut and aliens dancing around it) sits behind frosted glass consoles, and the party stays visible through the controls. The interface is the booth's instrument panel: dark, glassy, lit from inside by magenta, violet and cyan, and alive with the music. The bass drives a pulse (`--pulse`) that makes the booth glow breathe.\n\nGlow and haze carry the mood across the whole page. Panels bloom softly, primary actions burn with gradient neon, and the selected genre tints the studio with its own colour. Inside that atmosphere, everything a DJ reads is precise hardware: uppercase tracked labels, monospaced readouts for BPM, key and time, small radii on inputs, and a tight press response on every control. Two skins share one structure. **Space** (the default) shows the orbital scene through clearer glass; **Club** dims the scene behind denser console glass.\n\nThe system is dense but readable: a booth (now playing, waveform, transport), a studio strip (genre, length, flip), and a two-column working area (crate and set plan) that stacks on phones.",
+    "northStar": "The Guest List",
+    "overview": "The page is the club door at one in the morning. A velvet curtain is the ground, drenched edge to edge; brass is the hardware (rules, numerals, stanchion posts, the clipboard clip); and everything you hold is paper: a heavy admission ticket in warm stock and near-black ink, a ruled guest list on a clipboard, a run sheet of tear-off stubs. Colour arrives only the way it arrives at a real door: as the flat Tyvek wristband for your genre, a UV hand-stamp that glows once you are in, and a sliver of holographic foil on the edge of the ticket and the stub playing now.\n\nThe system is tactile and printed, not lit. Depth is paper lying on velvet and casting a shadow, never a glowing panel. Type is one condensed display face, Big Shoulders Display, set uppercase at exactly five sizes, with a quiet system face for running text. Density is moderate: one big ticket owns the first viewport, everything else stacks under the brass rope.\n\nMotion has two sources only. Either the kick moves it (the live `--pulse` value written by the audio loop opens the curtain sheen, brightens the foil, swings the rope, rings the play button) or a physical gesture moves it (the stub tearing, the stamp landing, the ticket tilting toward the pointer). Nothing loops idly. The world refuses the dark neon dashboard with glowing panels that every music app ships.",
     "keyCharacteristics": [
-      "Near-black space backdrop (#05050a) with an animated scene behind translucent glass panels.",
-      "A magenta → violet → cyan gradient is the brand signature, on the mark, the waveform, the Mix button and the seek track.",
-      "Each genre has its own accent (`--genre`) that recolours the studio, the Instant button and the selected chip.",
-      "Uppercase, widely tracked labels in a heavy weight; monospaced numerals for every measurement.",
-      "Glow-rich: coloured blooms, gradient text, pulsing live states.",
-      "Motion is ambient and slow in the scene, and quick (80–150 ms) on controls. All of it switches off under reduced motion."
+      "Velvet oxblood ground with pleats, crushed-velvet nap and a pointer-following sheen.",
+      "Brass as hardware: hairline rules, numerals, posts, the clip, the primary button.",
+      "Paper you hold: ticket stock (#f2eee6) with real perforation notches, serials and ink (#141012).",
+      "One display face, uppercase, five sizes; system-ui for prose.",
+      "Genre colour lives only on the flat Tyvek wristband and the stub's printed genre name.",
+      "Holographic foil on edges only: the ticket rim and the now-playing stub.",
+      "Everything moves on the beat or on a gesture; reduced motion stills all of it."
     ],
     "rules": [
       {
-        "name": "The Three Stage Lights Rule",
-        "body": "Brand surfaces use the magenta → violet → cyan gradient in that order and direction (left to right, or 100–140° diagonal). Never reorder it and never add a fourth stop.",
+        "name": "The Wristband Rule",
+        "body": "Genre colour appears only on the wristband chip, the stub's printed genre name and the pulse ring of the chosen band and stub. It never tints a panel, a heading or the ground.",
         "section": "colors"
       },
       {
-        "name": "The One Genre Rule",
-        "body": "Only one genre accent is live at a time, and it lives in `--genre`. Components that react to the genre read the variable; they never hard-code a genre hex.",
+        "name": "The Edge Foil Rule",
+        "body": "The holographic conic foil is a 3px rim, masked to the edge, on exactly two things: the ticket and the run-sheet stub playing now. Never a fill, never a text effect.",
         "section": "colors"
       },
       {
-        "name": "The Status Means Status Rule",
-        "body": "Green, amber, red and gold are reserved for state (ready, busy, error, preview). Never use them as decoration outside the genre spectrum.",
+        "name": "The Printed Not Lit Rule",
+        "body": "On paper, state is printed ink (#1d6b43, #8a5a00, #5a3a8a, #a3123a); only UV pink is allowed to glow, and only on the beat.",
         "section": "colors"
       },
       {
-        "name": "The Numbers Are Hardware Rule",
-        "body": "Every measurement (BPM, key, time, percent, bar count) is set in the monospace stack. Never set a number in the sans.",
+        "name": "The Five Sizes Rule",
+        "body": "The display face is set at --s-1 to --s-5 and nowhere else. A new element picks one of the five; it does not introduce a sixth.",
         "section": "typography"
       },
       {
-        "name": "The Shouted Label Rule",
-        "body": "Labels are uppercase with at least 0.14em tracking at weight 800. Sentence-case is reserved for content (titles, artists, descriptions, hints).",
+        "name": "The Uppercase Bill Rule",
+        "body": "Display text is always uppercase and always tracked for its size: tight (-.01em) at the top, wide (.16em to .22em) at 13px. Mixed-case display text does not occur.",
         "section": "typography"
       },
       {
-        "name": "The Lit From Within Rule",
-        "body": "Coloured shadows take the colour of the element casting them (magenta under magenta, the genre colour under genre). Grey shadows are only for panel float.",
+        "name": "The Tabular Numerals Rule",
+        "body": "Every number that changes while you listen (serials, BPM, clock, facts, indexes) uses tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper On Velvet Rule",
+        "body": "Shadows are soft, warm-black and fall downward from paper or brass. No hard offset shadows, no coloured glows except UV and the pulse ring.",
         "section": "elevation"
       },
       {
-        "name": "The Glass Over Party Rule",
-        "body": "Panels are never opaque. In Space, the scene must stay visible through every panel (fill alpha ≤ 0.4, blur ≤ 3px); in Club, alpha ≤ 0.75.",
+        "name": "The Beat Or Gesture Rule",
+        "body": "Anything that moves is driven by --pulse (the kick) or by a gesture (tear, stamp, tilt, press). No idle loops, no ambient animation. Under prefers-reduced-motion every animation and transition is removed and the ticket keeps only its static -1.1deg tilt.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** keep the space scene visible behind every panel. Glass, not cards.",
-      "**Do** set every number (BPM, key, time, %, bars) in the monospace stack. Readouts are cyan.",
-      "**Do** route any genre-reactive colour through `var(--genre)`.",
-      "**Do** give primary actions (Play, Mix it, Instant set) a gradient fill and a coloured throw shadow of their own colour.",
-      "**Do** keep labels uppercase, heavy (800) and tracked at 0.14–0.3em.",
-      "**Do** honour `prefers-reduced-motion`: the scene, pulses and transitions all stop."
+      "**Do** drench the ground in velvet (#3a0d14) with pleats and nap; the page never sits on flat black or grey.",
+      "**Do** put text on velvet in ticket stock (#f2eee6) or its 78% and 62% tints, and text on paper in ink (#141012) or ink grey (#4a3f40).",
+      "**Do** set every display line in Big Shoulders Display, uppercase, at one of --s-1 to --s-5.",
+      "**Do** carry state on paper as printed ink and on velvet as a hairline tag in good, warn or bad.",
+      "**Do** drive motion from --pulse or a gesture, ease with cubic-bezier(.16, 1, .3, 1), and remove it under prefers-reduced-motion.",
+      "**Do** give anything you hold real paper behaviour: perforation notches, dotted tear lines, torn edges, serials.",
+      "**Do** draw icons from the authored 24px, 1.75-stroke SVG set."
     ],
     "donts": [
-      "**Don't** make panels opaque or replace the glass with solid cards.",
-      "**Don't** reorder the magenta → violet → cyan gradient or add stops to it.",
-      "**Don't** use the status colours (green, amber, red, gold) as decoration.",
-      "**Don't** set numerals in the sans or labels in sentence case.",
-      "**Don't** introduce a light theme surface. Both skins are dark (`color-scheme: dark`)."
+      "**Don't** build glowing neon panels, glassy dashboards or coloured glows; the world is printed, not lit, and only UV pink glows, on the beat.",
+      "**Don't** spread genre colour beyond the wristband, the stub's genre name and their pulse rings.",
+      "**Don't** fill a surface with foil or use it on text; it is an edge on the ticket and the playing stub only.",
+      "**Don't** add a second display face, a sixth display size or mixed-case display text.",
+      "**Don't** add idle loops (spinners, marquees, ambient drift); a busy state is a printed word or a progress bar.",
+      "**Don't** use glyph characters as icons.",
+      "**Don't** box the run sheet; its stubs lie on the velvet."
     ]
   }
 }
