@@ -78,3 +78,15 @@ test('mapAudiusResults drops uploads labelled as previews or snippets', () => {
   ]);
   assert.deepEqual(out.map((t) => t.id), ['au-ok']);
 });
+
+test('scene queries lead with the chosen style, then the scene words', async () => {
+  const { sceneQueries, SCENES } = await import('../src/audius.js');
+  const q = sceneQueries('bollywood', 'techno');
+  assert.equal(q[0], 'bollywood techno');
+  assert.equal(q[1], 'bollywood remix techno');
+  assert.ok(q.includes('punjabi'));
+  assert.equal(new Set(q).size, q.length);
+  assert.equal(sceneQueries('latin', 'house')[0], 'reggaeton house');
+  assert.deepEqual(sceneQueries('global', 'techno'), []);
+  assert.ok(SCENES.latin.charts.includes('Latin'));
+});

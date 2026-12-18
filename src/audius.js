@@ -154,8 +154,45 @@ export function pickInstantCrate(lists, count = 8, seed = Date.now(), range = nu
   return out;
 }
 
-// One tap -> a crate of full-length tracks for a genre.
-export async function instantCrate(style, { count = 8, seed = Date.now(), range = null } = {}) {
+// Regional scenes. Audius has no "Bollywood" genre, so a scene is a set of
+// searches (plus genre charts where Audius has them), combined with the
+// chosen style so "Bollywood + techno" finds desi techno edits first.
+export const SCENES = {
+  global: { label: 'Global', words: [], charts: [] },
+  bollywood: {
+    label: 'Bollywood',
+    words: ['bollywood', 'bollywood remix', 'desi remix', 'punjabi', 'hindi remix', 'bollywood mashup'],
+    charts: [],
+  },
+  latin: {
+    label: 'Latin',
+    words: ['reggaeton', 'latin house', 'latin remix', 'spanish remix', 'cumbia remix', 'dembow'],
+    charts: ['Latin', 'Moombahton'],
+  },
+};
+export const SCENE_NAMES = Object.keys(SCENES);
+
+// Search words a style adds to a scene ("bollywood techno", "reggaeton dubstep").
+const STYLE_WORDS = {
+  techno: 'techno', hardtechno: 'hard techno', house: 'house', metal: 'metal', rock: 'rock',
+  dubstep: 'dubstep', dnb: 'drum and bass', electro: 'electro', ambient: 'chill',
+};
+
+// Pure: the ordered list of searches for a scene + style. Style-specific
+// searches come first so the crate leans toward the chosen genre.
+export function sceneQueries(scene, style) {
+  const sc = SCENES[scene];
+  if (!sc || !sc.words.length) return [];
+  const sw = STYLE_WORDS[style] || '';
+  const base = sc.words[0];
+  const out = sw ? [`${base} ${sw}`, `${sc.words[1]} ${sw}`] : [];
+  for (const w of sc.words) if (!out.includes(w)) out.push(w);
+  return out;
+}
+
+// One tap -> a crate of full-length tracks for a genre (and optional scene).
+export async function instantCrate(style, { count = 8, seed = Date.now(), range = null, scene = 'global' } = {}) {
+  if (scene && scene !== 'global' && SCENES[scene]) return sceneCrate(scene, style, { count, seed, range });
   const genres = genresForStyle(style);
   const lists = await Promise.all(genres.map(async (g) => {
     const out = [];
@@ -168,7 +205,34 @@ export async function instantCrate(style, { count = 8, seed = Date.now(), range 
   return pickInstantCrate(lists, count, seed, range);
 }
 
+// Scene crate: style-specific searches first, then the scene's wider words and
+// charts. Unique by artist, tempo-close tracks first, same as instant sets.
+export async function sceneCrate(scene, style, { count = 8, seed = Date.now(), range = null } = {}) {
+  const sc = SCENES[scene];
+  const lists = [];
+  const queries = sceneQueries(scene, style);
+  const results = await Promise.all(queries.map((q) => searchAudius(q, 25).catch(() => [])));
+  // the style-specific searches get their own list so the shuffle cannot bury them
+  lists.push(...results);
+  for (const g of sc.charts) {
+    try { lists.push(await trendingAudius(g, { time: 'month', limit: 40 })); } catch { /* next */ }
+  }
+  const styled = pickInstantCrate(results.slice(0, 2), Math.ceil(count / 2), seed, range);
+  const rest = pickInstantCrate(lists, count * 2, seed + 1, range);
+  const seen = new Set(styled.map((t) => t.id));
+  const artists = new Set(styled.map((t) => (t.artist || '').toLowerCase()));
+  const out = [...styled];
+  for (const t of rest) {
+    if (out.length >= count) break;
+    const a = (t.artist || '').toLowerCase();
+    if (seen.has(t.id) || artists.has(a)) continue;
+    seen.add(t.id); artists.add(a); out.push(t);
+  }
+  return out;
+}
+
 export default {
+  SCENES, SCENE_NAMES, sceneQueries, sceneCrate,
   AUDIUS_API, STYLE_GENRES, genresForStyle, mapAudiusResults, searchAudius,
   trendingAudius, instantCrate, pickInstantCrate, audiusStreamUrl, isSongLength, shuffle,
 };

@@ -321,7 +321,7 @@ export function compileSet(tracks, {
   const shaky = sequence.filter((t) => t.bpm && Math.abs(t.warp - 1) > 0.12);
   if (shaky.length) {
     warnings.push(
-      `${shaky.length} track(s) warp more than 12% (${shaky.map((t) => t.title).join(', ')}) — they will pitch-shift`,
+      `${shaky.length === 1 ? '1 track is' : `${shaky.length} tracks are`} sped up or slowed more than 12%, so ${shaky.length === 1 ? 'it shifts' : 'they shift'} in pitch: ${shaky.map((t) => t.title).join(', ')}`,
     );
   }
 
