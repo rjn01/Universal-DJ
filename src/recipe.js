@@ -127,7 +127,7 @@ export function compact(recipe) {
         bars: t.bars || 16,
         warp: round(t.warp, 3),
         pitch: t.pitch || 0,
-        inSec: round(t.inSec, 1),
+        inSec: round(t.inSec, 3),   // ms: the in-point sits on a downbeat
         out: t.out ? { type: t.out.type, bars: t.out.bars } : null,
       };
       // the search phrase is only worth storing when it adds information

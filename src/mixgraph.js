@@ -258,17 +258,73 @@ export function arcLevelAt(timeline, time) {
 
 // Bed loop + arc automation from set time `from` to `total`. t0 is the context
 // time of set time 0. Returns the source node so the caller can stop it.
-export function scheduleBed(ctx, dest, bedBuffer, timeline, { t0 = 0, from = 0, total }) {
+// Pure: which bed (by key root) plays when. The bed's bass changes key with
+// the songs, on the bar where their basslines swap, so it never fights the
+// track on top. rootsByIndex[i] is the root for timeline item i.
+export function bedSegments(timeline, rootsByIndex, total = timeline.totalSeconds) {
+  const items = timeline.items || [];
+  if (!items.length || !rootsByIndex || !rootsByIndex.length) return [];
+  const bar = timeline.barSec || 2;
+  const segs = [];
+  let from = 0;
+  let root = rootsByIndex[0];
+  for (let i = 1; i < items.length; i++) {
+    const r = rootsByIndex[i];
+    if (r == null || r === root) continue;
+    const prev = items[i - 1];
+    let at = swapTime(items[i].start, prev.overlap, bar);
+    at = Math.max(from, Math.round(at / bar) * bar);
+    if (at >= total) break;
+    if (at > from) segs.push({ root, from, to: at });
+    from = at;
+    root = r;
+  }
+  segs.push({ root, from, to: total });
+  // a key that lasts under 4 bars is a flicker, not a change: keep the old one
+  const out = [];
+  for (const g of segs) {
+    const last = out[out.length - 1];
+    if (last && (g.to - g.from < bar * 4 || g.root === last.root)) last.to = g.to;
+    else out.push({ ...g });
+  }
+  return out;
+}
+
+export function scheduleBed(ctx, dest, bedBuffer, timeline, { t0 = 0, from = 0, total, segments = null }) {
   const bedGain = ctx.createGain();
   const bedFilter = ctx.createBiquadFilter();
   bedFilter.type = 'lowpass';
   bedFilter.Q.value = 0.6;
-  const src = ctx.createBufferSource();
-  src.buffer = bedBuffer;
-  src.loop = true;
-  src.connect(bedFilter);
   bedFilter.connect(bedGain);
   bedGain.connect(dest);
+  const nodes = [bedFilter, bedGain];
+  // one looping source per key segment; all loops share length and phase,
+  // so a switch on a bar line is seamless. 10 ms crossfade, no click.
+  const segs = (segments && segments.length ? segments : [{ buffer: bedBuffer, from: 0, to: total }])
+    .filter((g) => g.buffer && g.to > from);
+  const XF = 0.01;
+  const srcs = [];
+  for (const g of segs) {
+    const src = ctx.createBufferSource();
+    src.buffer = g.buffer;
+    src.loop = true;
+    const gate = ctx.createGain();
+    src.connect(gate);
+    gate.connect(bedFilter);
+    const a = Math.max(from, g.from);
+    const b = Math.min(total, g.to);
+    gate.gain.setValueAtTime(a > from ? 0 : 1, t0 + a);
+    if (a > from) gate.gain.linearRampToValueAtTime(1, t0 + a + XF);
+    if (b < total) {
+      gate.gain.setValueAtTime(1, t0 + b);
+      gate.gain.linearRampToValueAtTime(0, t0 + b + XF);
+    }
+    src.start(t0 + a, a % g.buffer.duration);
+    src.stop(t0 + (b < total ? b + XF + 0.02 : total + 0.5));
+    srcs.push(src);
+    nodes.push(src, gate);
+  }
+  const src = srcs[0] || { stop() {} };
 
   const gainFor = (l) => 0.2 + l * 0.5;
   const freqFor = (l) => 600 + Math.pow(l, 1.3) * 19000;
@@ -287,10 +343,19 @@ export function scheduleBed(ctx, dest, bedBuffer, timeline, { t0 = 0, from = 0, 
     bedGain.gain.setValueAtTime(gainFor(arcLevelAt(timeline, total - tail)), t0 + total - tail);
     bedGain.gain.linearRampToValueAtTime(0.0001, t0 + total);
   }
-  const offset = from % bedBuffer.duration;
-  src.start(t0 + from, offset);
-  src.stop(t0 + total + 0.5);
-  return { src, nodes: [src, bedFilter, bedGain] };
+  return { src, srcs, nodes };
+}
+
+// Real buffers for bedSegments(): `beds` maps root -> pcm.
+export function bedBufferSegments(ctx, timeline, beds, roots, total) {
+  if (!beds || !roots || !roots.length) return null;
+  const cache = new Map();
+  const bufFor = (root) => {
+    if (!cache.has(root)) cache.set(root, beds.has(root) ? makeBedBuffer(ctx, beds.get(root)) : null);
+    return cache.get(root);
+  };
+  const segs = bedSegments(timeline, roots, total).map((g) => ({ ...g, buffer: bufFor(g.root) }));
+  return segs.every((g) => g.buffer) ? segs : null;
 }
 
 export function makeBedBuffer(ctx, bedPcm) {
@@ -324,7 +389,7 @@ export function timelinePeaks(timeline, peaksById, buckets = 1400) {
 }
 
 export default {
-  loudnessTrim, swapTime, LOUDNESS_TARGET, ECHO_TAIL,
+  loudnessTrim, swapTime, LOUDNESS_TARGET, ECHO_TAIL, bedSegments, bedBufferSegments,
   fadeValue, scheduleFade, trackEnvelope, wireTrack, buildMasterBus, scheduleBed,
   arcLevelAt, makeBedBuffer, timelinePeaks,
 };

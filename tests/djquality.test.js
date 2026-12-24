@@ -135,3 +135,77 @@ test('strip: echo out opens a tempo-synced feedback delay', () => {
   assert.equal(delay.delayTime.value, beat * 0.75);
   assert.ok(delay.out.length >= 1, 'delay is wired');
 });
+
+import { driftCorrection, DRIFT_SEEK, NUDGE_MAX } from '../src/liveset.js';
+import { sectionStart } from '../src/setcompiler.js';
+import { bedSegments } from '../src/mixgraph.js';
+import { energyCurve } from '../src/analyze.js';
+
+test('drift: tiny error is left alone, small is nudged, big is a seek', () => {
+  assert.equal(driftCorrection(10, 10.005, 1).action, 'ok');
+  const ahead = driftCorrection(10, 10.08, 1);
+  assert.equal(ahead.action, 'nudge');
+  assert.ok(ahead.rate < 1 && ahead.rate >= 1 - NUDGE_MAX, 'ahead slows down');
+  const behind = driftCorrection(10, 9.93, 1.05);
+  assert.ok(behind.rate > 1.05, 'behind speeds up, relative to the warp rate');
+  const far = driftCorrection(10, 10 + DRIFT_SEEK + 0.1, 1);
+  assert.deepEqual([far.action, far.to], ['seek', 10]);
+});
+
+test('energy curve is 0..1, one value per second', () => {
+  const sr = 8000;
+  const x = new Float32Array(sr * 10);
+  for (let i = sr * 5; i < x.length; i++) x[i] = Math.sin(i / 3) * 0.8;
+  for (let i = 0; i < sr * 5; i++) x[i] = Math.sin(i / 3) * 0.1;
+  const c = energyCurve(x, sr, 1);
+  assert.equal(c.length, 10);
+  assert.equal(Math.max(...c), 1);
+  assert.ok(c[2] < 0.2 && c[7] === 1);
+});
+
+test('cue goes to the top of the nearest section, not mid-phrase', () => {
+  // quiet until 70 s, a drop at 70 s; plan wanted 60 s
+  const curve = Array.from({ length: 300 }, (_, i) => (i < 70 ? 0.3 : 0.9));
+  assert.equal(sectionStart(curve, 60, 'quick', 300), 70);
+  // no clear rise nearby: the plan stands
+  const flat = Array.from({ length: 300 }, () => 0.7);
+  assert.equal(sectionStart(flat, 60, 'quick', 300), 60);
+  // full mode only skips silence
+  const intro = Array.from({ length: 300 }, (_, i) => (i < 3 ? 0 : 0.6));
+  assert.equal(sectionStart(intro, 1, 'full', 300), 3);
+  assert.equal(sectionStart(null, 42, 'quick'), 42);
+});
+
+test('bed changes key on a bar line where the basslines swap', () => {
+  const bar = 2;
+  const timeline = {
+    barSec: bar, totalSeconds: 100,
+    items: [
+      { start: 0, dur: 40, overlap: 16 },
+      { start: 24, dur: 40, overlap: 8 },
+      { start: 56, dur: 44, overlap: 0 },
+    ],
+  };
+  const segs = bedSegments(timeline, [55, 61.7, 61.7]);
+  assert.equal(segs.length, 2, 'same key twice in a row is one segment');
+  assert.equal(segs[0].root, 55);
+  assert.equal(segs[0].to, 32);              // middle of the 16 s overlap
+  assert.equal(segs[0].to % bar, 0);
+  assert.deepEqual([segs[1].from, segs[1].to, segs[1].root], [32, 100, 61.7]);
+  assert.deepEqual(bedSegments(timeline, [55, 55, 55]), [{ root: 55, from: 0, to: 100 }]);
+});
+
+import { trackRoots, rootForNote } from '../src/producer.js';
+
+test('bed root follows each track key after its pitch shift', () => {
+  const roots = trackRoots({ tracks: [{ key: 'A', pitch: 0 }, { key: 'A', pitch: 2 }, { key: 'G', pitch: -1 }] });
+  assert.deepEqual(roots, [rootForNote('A'), rootForNote('B'), rootForNote('F#')]);
+});
+
+test('bed ignores a key that would last under 4 bars', () => {
+  const timeline = { barSec: 2, totalSeconds: 100, items: [
+    { start: 0, dur: 40, overlap: 4 }, { start: 36, dur: 8, overlap: 4 }, { start: 40, dur: 60, overlap: 0 },
+  ] };
+  const segs = bedSegments(timeline, [55, 61.7, 55]);
+  assert.deepEqual(segs, [{ root: 55, from: 0, to: 100 }]);
+});

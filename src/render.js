@@ -11,7 +11,7 @@
 
 import { encodeWav16 } from './wav.js';
 import { overlapBars } from './setcompiler.js';
-import { buildMasterBus, scheduleBed, wireTrack, trackEnvelope, makeBedBuffer, arcLevelAt } from './mixgraph.js';
+import { buildMasterBus, scheduleBed, wireTrack, trackEnvelope, makeBedBuffer, arcLevelAt, bedBufferSegments } from './mixgraph.js';
 
 export const MAX_SET_SECONDS = 600; // 10 minutes — keeps quick renders light
 // Long sets stream live, so bouncing one to WAV is optional and only happens
@@ -42,7 +42,7 @@ export function buildTimeline(plan) {
 export const levelAt = arcLevelAt;
 
 export async function renderMix({
-  plan, buffers, bedPcm, sampleRate = 44100, onProgress = () => {}, style, flip = 0.7,
+  plan, buffers, bedPcm, beds = null, bedRoots = null, sampleRate = 44100, onProgress = () => {}, style, flip = 0.7,
   maxSeconds = MAX_SET_SECONDS,
 }) {
   const Offline = (typeof globalThis !== 'undefined')
@@ -62,7 +62,8 @@ export async function renderMix({
 
   // ---------- generated bed: one loop, level + brightness follow the arc ----
   const bedBuffer = makeBedBuffer(ctx, bedPcm);
-  if (bedBuffer) scheduleBed(ctx, bus.bedBus, bedBuffer, timeline, { t0: 0, from: 0, total });
+  const segments = bedBufferSegments(ctx, timeline, beds, bedRoots, total);
+  if (bedBuffer) scheduleBed(ctx, bus.bedBus, bedBuffer, timeline, { t0: 0, from: 0, total, segments });
 
   // ---------- tracks ----------
   const beat = 60 / (plan.bpm || 140);

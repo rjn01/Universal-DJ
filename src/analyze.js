@@ -382,6 +382,24 @@ export function loudness(channel, sr) {
   return Math.round(toLufs(g) * 10) / 10;
 }
 
+// Loudness over the whole file, one value per `step` seconds, scaled 0..1 to
+// the loudest step. Section changes (intro -> drop, break -> chorus) show up as
+// steps in this curve.
+export function energyCurve(channel, sr, step = 1) {
+  const hop = Math.max(1, Math.round(sr * step));
+  const n = Math.floor(channel.length / hop);
+  const out = new Array(n);
+  let max = 0;
+  for (let k = 0; k < n; k++) {
+    let sum = 0;
+    const off = k * hop;
+    for (let i = 0; i < hop; i += 4) sum += channel[off + i] * channel[off + i];
+    out[k] = Math.sqrt(sum / (hop / 4));
+    if (out[k] > max) max = out[k];
+  }
+  return out.map((v) => (max > 0 ? Math.round((v / max) * 100) / 100 : 0));
+}
+
 /* ------------------------------------------------------------------ *
  * One-shot analysis                                                   *
  * ------------------------------------------------------------------ */
@@ -415,5 +433,5 @@ export function analyzeChannel(channel, sr, { maxSeconds = 60 } = {}) {
 export default {
   computePeaks, spectralFlux, estimateTempo, chromaFromChannel, keyFromChroma,
   bandEnergies, rms, energyScore, vocalHeuristic, analyzeChannel, NOTE_NAMES,
-  lowBandFlux, beatGridFromEnvelope, beatGrid, loudness,
+  lowBandFlux, beatGridFromEnvelope, beatGrid, loudness, energyCurve,
 };

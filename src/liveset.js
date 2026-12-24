@@ -9,7 +9,7 @@
 // The API mirrors SetPlayer, so the UI does not care which engine is running.
 
 import {
-  buildMasterBus, scheduleBed, wireTrack, trackEnvelope, makeBedBuffer,
+  buildMasterBus, scheduleBed, wireTrack, trackEnvelope, makeBedBuffer, bedBufferSegments,
 } from './mixgraph.js';
 
 const LOOKAHEAD = 8;      // seconds: open + buffer the next song this early
@@ -26,8 +26,26 @@ export function sourceOffset(item, t, inSec = 0) {
   return inSec + Math.max(0, t - item.start) * rate;
 }
 
+// Media elements start late by a variable 20–150 ms. A voice is started a
+// little early behind a closed gate, then kept on the set clock: small drift is
+// pulled in with a tiny pitch-fader nudge, large drift is a seek.
+export const PREROLL = 0.35;
+export const DRIFT_OK = 0.02;      // under this: leave it alone
+export const DRIFT_SEEK = 0.25;    // over this: jump
+export const NUDGE_MAX = 0.02;     // at most ±2 % speed while catching up
+
+export function driftCorrection(expected, actual, rate) {
+  const err = actual - expected;   // > 0: the song is ahead of the set
+  if (!Number.isFinite(err)) return { action: 'ok', rate };
+  if (Math.abs(err) >= DRIFT_SEEK) return { action: 'seek', to: expected, rate };
+  if (Math.abs(err) <= DRIFT_OK) return { action: 'ok', rate };
+  // close the gap over ~1 s, clamped
+  const nudge = Math.max(-NUDGE_MAX, Math.min(NUDGE_MAX, -err));
+  return { action: 'nudge', rate: rate * (1 + nudge) };
+}
+
 export class LiveSet {
-  constructor(ctx, { plan, timeline, sources, bedPcm, style, flip = 0.7 }) {
+  constructor(ctx, { plan, timeline, sources, bedPcm, beds = null, bedRoots = null, style, flip = 0.7 }) {
     this.ctx = ctx;
     this.plan = plan;
     this.timeline = timeline;
@@ -35,6 +53,7 @@ export class LiveSet {
     this.style = style || plan.style || 'techno';
     this.flip = flip;
     this.bedBuffer = makeBedBuffer(ctx, bedPcm);
+    this.bedSegs = bedBufferSegments(ctx, timeline, beds, bedRoots, timeline.totalSeconds);
     this.beat = 60 / (plan.bpm || 140);
 
     this.offset = 0;
@@ -77,7 +96,7 @@ export class LiveSet {
 
     if (this.bedBuffer) {
       session.bed = scheduleBed(this.ctx, bus.bedBus, this.bedBuffer, this.timeline, {
-        t0: this.t0, from: start, total: this.duration,
+        t0: this.t0, from: start, total: this.duration, segments: this.bedSegs,
       });
     }
     this.tick();
@@ -103,7 +122,16 @@ export class LiveSet {
     }
     for (const [index, voice] of s.voices) {
       if (!wanted.has(index) && t > voice.end + 0.5 + voice.tail) this.kill(voice, s, index);
+      else this.keepInTime(voice, t);
     }
+  }
+
+  keepInTime(voice, t) {
+    const { el, item, inSec, rate } = voice;
+    if (!item || el.paused || el.seeking || t < item.start || t > voice.end) return;
+    const fix = driftCorrection(sourceOffset(item, t, inSec), el.currentTime, rate);
+    if (fix.action === 'seek') { el.currentTime = fix.to; el.playbackRate = rate; }
+    else el.playbackRate = fix.rate;
   }
 
   spawn(item, s) {
@@ -126,19 +154,32 @@ export class LiveSet {
     const node = ctx.createMediaElementSource(el);
     const at = this.t0 + item.start;
     const strip = wireTrack(ctx, { at, env, beat: this.beat, now: ctx.currentTime });
-    node.connect(strip.input);
+    // closed until the song's slot, so the pre-roll is never heard
+    const gate = ctx.createGain();
+    gate.gain.value = 0;
+    gate.gain.setValueAtTime(at <= ctx.currentTime ? 1 : 0, ctx.currentTime);
+    if (at > ctx.currentTime) gate.gain.setValueAtTime(1, at);
+    node.connect(gate);
+    gate.connect(strip.input);
     strip.output.connect(s.bus.songBus);
+    strip.nodes.push(gate);
 
-    const voice = { el, node, strip, end: item.start + env.playDur, tail: env.tail || 0, timers: [] };
+    const voice = {
+      el, node, strip, item, rate, inSec: src.inSec || 0,
+      end: item.start + env.playDur, tail: env.tail || 0, timers: [],
+    };
     s.voices.set(item.index, voice);
 
     const begin = () => {
       if (this.session !== s) return;
       el.playbackRate = rate;
-      // start exactly on the set clock; if we're late, jump in further
+      // start a pre-roll early (gate closed), so element start-up latency is
+      // spent before the slot; keepInTime() then holds it on the set clock
       const nowSet = ctx.currentTime - this.t0;
-      const startSet = Math.max(item.start, nowSet);
-      el.currentTime = sourceOffset(item, startSet, src.inSec || 0);
+      const inSec = src.inSec || 0;
+      const roll = Math.min(PREROLL, inSec / rate);
+      const startSet = Math.max(item.start - roll, nowSet);
+      el.currentTime = Math.max(0, inSec + (startSet - item.start) * rate);
       const wait = (this.t0 + startSet - ctx.currentTime) * 1000;
       voice.timers.push(setTimeout(() => {
         if (this.session !== s) return;
@@ -168,7 +209,7 @@ export class LiveSet {
     clearInterval(s.timer);
     for (const [index, voice] of s.voices) this.kill(voice, s, index);
     if (s.bed) {
-      try { s.bed.src.stop(); } catch { /* ignore */ }
+      for (const x of s.bed.srcs || [s.bed.src]) { try { x.stop(); } catch { /* ignore */ } }
       for (const n of s.bed.nodes) { try { n.disconnect(); } catch { /* ignore */ } }
     }
     s.bus.drop();

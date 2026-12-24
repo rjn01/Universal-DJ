@@ -2,7 +2,7 @@
 // compiled plan -> rendered mix. The UI only talks to this.
 
 import { resolveEntry } from './resolve.js';
-import { analyzeChannel, computePeaks } from './analyze.js';
+import { analyzeChannel, computePeaks, energyCurve } from './analyze.js';
 import { compileSet } from './setcompiler.js';
 import { renderMix, buildTimeline, MAX_BOUNCE_SECONDS } from './render.js';
 import { renderBed } from './techno.js';
@@ -65,6 +65,39 @@ export function rootForNote(note) {
   while (f < 50) f *= 2;
   while (f > 100) f /= 2;
   return Math.round(f * 10) / 10;
+}
+
+// Pure: the bass root (Hz) each track is heard in, after any pitch shift.
+export function trackRoots(plan) {
+  return (plan.tracks || []).map((t) => {
+    const idx = NOTE_NAMES.indexOf(t.key);
+    if (idx < 0) return rootForNote('A');
+    return rootForNote(NOTE_NAMES[(((idx + (t.pitch || 0)) % 12) + 12) % 12]);
+  });
+}
+
+// One 8-bar bed per key the set visits (at most 6; rarer keys borrow the
+// most common one), so the bed's bassline can follow the songs.
+const MAX_BED_KEYS = 6;
+export function renderBeds(plan) {
+  const roots = trackRoots(plan);
+  const counts = new Map();
+  roots.forEach((r) => counts.set(r, (counts.get(r) || 0) + 1));
+  const keep = new Set([...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, MAX_BED_KEYS).map((e) => e[0]));
+  const common = [...keep][0] ?? rootForNote('A');
+  const bedRoots = roots.map((r) => (keep.has(r) ? r : common));
+  const beds = new Map();
+  for (const root of new Set(bedRoots)) {
+    beds.set(root, renderBed({
+      sr: BED_SAMPLE_RATE, bpm: plan.bpm, bars: 8, energy: 1,
+      kit: plan.kit, groove: plan.groove, seed: 7, root,
+    }));
+  }
+  const first = bedRoots[0] ?? common;
+  const bedPcm = beds.get(first) || renderBed({
+    sr: BED_SAMPLE_RATE, bpm: plan.bpm, bars: 8, energy: 1, kit: plan.kit, groove: plan.groove, seed: 7, root: first,
+  });
+  return { bedPcm, beds, bedRoots };
 }
 
 export class SetProducer {
@@ -141,22 +174,14 @@ export class SetProducer {
     }
     if (!buffers.size) throw new Error('the audio for this set is gone — mix it again first');
 
-    const firstKey = plan.tracks[0] ? plan.tracks[0].key : 'A';
-    const bedPcm = renderBed({
-      sr: BED_SAMPLE_RATE,
-      bpm: plan.bpm,
-      bars: 8,
-      energy: 1,
-      kit: plan.kit,
-      groove: plan.groove,
-      seed: 7,
-      root: rootForNote(firstKey),
-    });
+    const { bedPcm, beds, bedRoots } = renderBeds(plan);
 
     const { buffer } = await renderMix({
       plan,
       buffers,
       bedPcm,
+      beds,
+      bedRoots,
       sampleRate,
       style: style || plan.style || 'techno',
       flip,
@@ -211,6 +236,7 @@ export class SetProducer {
       analysed.push({
         ...item, track, fidelity, buffer: engine === 'live' ? null : buffer, analysis, duration, windowStart: start,
         peaks: computePeaks(buffer.getChannelData(0), engine === 'live' ? 480 : 96),
+        curve: energyCurve(buffer.getChannelData(0), buffer.sampleRate, 1),
       });
     }
 
@@ -228,6 +254,7 @@ export class SetProducer {
       gridOffset: Number.isFinite(a.analysis.downbeat) && a.analysis.beatConfidence > 0
         ? (a.windowStart || 0) + a.analysis.downbeat : null,
       loudness: a.analysis.loudness,
+      energyCurve: a.curve,
       key: a.analysis.key,
       mode: a.analysis.mode,
       camelot: a.analysis.camelot,
@@ -241,17 +268,7 @@ export class SetProducer {
     }));
 
     const plan = compileSet(tracks, { bpm, shape, kit, style, length, name: name || 'Untitled set' });
-    const firstKey = plan.tracks[0] ? plan.tracks[0].key : 'A';
-    const bedPcm = renderBed({
-      sr: BED_SAMPLE_RATE,
-      bpm: plan.bpm,
-      bars: 8,
-      energy: 1,
-      kit: plan.kit,
-      groove: plan.groove,
-      seed: 7,
-      root: rootForNote(firstKey),
-    });
+    const { bedPcm, beds, bedRoots } = renderBeds(plan);
     const recipe = { ...compact({ ...plan, name: plan.name }), name: plan.name || name || 'Untitled set' };
     const findSource = (tr, i) => analysed.find((a) => (a.track.id || '') === tr.id) || analysed[i];
 
@@ -272,7 +289,7 @@ export class SetProducer {
       onProgress({ phase: 'render', progress: 1 });
       return {
         plan, recipe, engine, analysed, timeline,
-        live: { plan, timeline, sources, bedPcm, style, flip },
+        live: { plan, timeline, sources, bedPcm, beds, bedRoots, style, flip },
         peaks: timelinePeaks(timeline, peaksById, 1400),
       };
     }
@@ -292,7 +309,7 @@ export class SetProducer {
 
     const sampleRate = plan.seconds > 400 ? 32000 : 44100;
     const { buffer, timeline } = await renderMix({
-      plan, buffers, bedPcm, sampleRate, style, flip,
+      plan, buffers, bedPcm, beds, bedRoots, sampleRate, style, flip,
       onProgress: (p) => onProgress({ phase: 'render', progress: p }),
     });
 

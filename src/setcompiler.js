@@ -250,7 +250,33 @@ export function pickInSec(track, mode = 'quick') {
   else if (mode === 'full') at = Math.min(2, duration * 0.01);
   else if (mode === 'club') at = Math.min(duration * 0.12, Math.max(0, duration - 150));
   else at = Math.min(duration * 0.22, duration - 40);
+  if (duration > 45) at = sectionStart(track.energyCurve, at, mode, duration);
   return snapToDownbeat(at, track.gridOffset, track.bpm, duration);
+}
+
+// Move an in-point to the top of a section, the way a DJ cues: the nearest
+// clear rise in energy (a drop, a chorus) around where we meant to start.
+// Full-length mode only skips a silent lead-in. Curve is one value a second.
+export function sectionStart(curve, target, mode = 'quick', duration = Infinity) {
+  if (!Array.isArray(curve) || curve.length < 12) return target;
+  if (mode === 'full') {
+    const first = curve.findIndex((v) => v > 0.08);
+    return first > 0 && first < 20 ? Math.max(target, first) : target;
+  }
+  const win = mode === 'club' ? 20 : 25;
+  const latest = Math.min(curve.length - 2, duration - (mode === 'club' ? 150 : 40));
+  let best = -1;
+  let bestScore = 0;
+  for (let i = Math.max(4, Math.round(target - win)); i <= Math.min(latest, Math.round(target + win)); i++) {
+    const before = (curve[i - 1] + curve[i - 2] + curve[i - 3] + curve[i - 4]) / 4;
+    const after = (curve[i] + curve[i + 1]) / 2;
+    const rise = after - before;
+    if (rise < 0.12 || after < 0.45) continue;
+    // a clear rise wins; among similar rises, the one closest to the plan
+    const score = rise - Math.abs(i - target) * 0.004;
+    if (score > bestScore) { bestScore = score; best = i; }
+  }
+  return best >= 0 ? best : target;
 }
 
 // Move an in-point onto the nearest downbeat of the track's own bar grid, so
@@ -385,5 +411,5 @@ export function explainTrack(track, prev) {
 export default {
   TRANSITIONS, warpPlan, transitionCost, pickTransition, overlapBars, barSeconds,
   orderTracks, polishOrder, compileSet, planSummary, explainTrack, pickInSec,
-  foldTempo, targetTempo, medianTempo, pickBars, snapToDownbeat, availableSeconds, LENGTHS, LENGTH_NAMES,
+  foldTempo, targetTempo, medianTempo, pickBars, snapToDownbeat, sectionStart, availableSeconds, LENGTHS, LENGTH_NAMES,
 };
