@@ -217,7 +217,9 @@ export function pickBars(arcValue, index, total, mode = 'quick', track = null, b
     else if (arcValue < 0.3) want = 48;
   }
   let bars = Math.min(want, maxBars, MAX_TRACK_BARS);
-  if (bars >= 8) bars -= bars % 4;  // land transitions on a phrase
+  // land transitions on a phrase: 8-bar blocks counted from the (downbeat) in-point
+  if (bars >= 16) bars -= bars % 8;
+  else if (bars >= 8) bars -= bars % 4;
   return Math.max(4, bars);
 }
 
@@ -243,10 +245,25 @@ function quickBars(arcValue, index, total) {
 // get skipped past the intro, which is what a DJ actually does.
 export function pickInSec(track, mode = 'quick') {
   const duration = Number(track.duration) || 30;
-  if (duration <= 45) return Math.min(1.5, duration * 0.08);
-  if (mode === 'full') return Math.min(2, duration * 0.01);
-  if (mode === 'club') return Math.min(duration * 0.12, Math.max(0, duration - 150));
-  return Math.min(duration * 0.22, duration - 40);
+  let at;
+  if (duration <= 45) at = Math.min(1.5, duration * 0.08);
+  else if (mode === 'full') at = Math.min(2, duration * 0.01);
+  else if (mode === 'club') at = Math.min(duration * 0.12, Math.max(0, duration - 150));
+  else at = Math.min(duration * 0.22, duration - 40);
+  return snapToDownbeat(at, track.gridOffset, track.bpm, duration);
+}
+
+// Move an in-point onto the nearest downbeat of the track's own bar grid, so
+// its kick lands on the set's grid (the set places tracks on bar lines).
+// Without a detected grid the in-point is left as it was.
+export function snapToDownbeat(inSec, gridOffset, bpm, duration = Infinity) {
+  if (!(bpm > 0) || !Number.isFinite(gridOffset)) return inSec;
+  const bar = 240 / bpm;
+  let n = Math.round((inSec - gridOffset) / bar);
+  let t = gridOffset + n * bar;
+  while (t < 0) t += bar;
+  while (t > duration - bar && t - bar >= 0) t -= bar;
+  return Math.round(t * 1000) / 1000;
 }
 
 // Geometric median of the crate, no clamping (genres decide the pocket).
@@ -368,5 +385,5 @@ export function explainTrack(track, prev) {
 export default {
   TRANSITIONS, warpPlan, transitionCost, pickTransition, overlapBars, barSeconds,
   orderTracks, polishOrder, compileSet, planSummary, explainTrack, pickInSec,
-  foldTempo, targetTempo, medianTempo, pickBars, availableSeconds, LENGTHS, LENGTH_NAMES,
+  foldTempo, targetTempo, medianTempo, pickBars, snapToDownbeat, availableSeconds, LENGTHS, LENGTH_NAMES,
 };

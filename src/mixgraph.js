@@ -34,15 +34,48 @@ export function scheduleFade(param, { up, start, dur, now = 0, points = 48, scal
 }
 
 // Pure plan of the fades/filters for one timeline item. Unit-tested.
+export const LOUDNESS_TARGET = -14;   // LUFS-ish, a streaming-loud master
+export const ECHO_TAIL = 4;           // seconds an echo-out keeps ringing
+export const LOW_KILL_DB = -26;       // how far a bass swap pulls the lows down
+
+// Pure: gain (dB) that brings a track to the target loudness, within ±9 dB
+// so a mis-measured track can't be blown up or buried.
+export function loudnessTrim(lufs, target = LOUDNESS_TARGET, max = 9) {
+  if (!Number.isFinite(lufs) || lufs <= -60) return 0;
+  return Math.round(Math.max(-max, Math.min(max, target - lufs)) * 10) / 10;
+}
+
+// Pure: when the basslines trade places inside an overlap. Halfway through,
+// on a bar line, so both tracks compute the same instant.
+export function swapTime(overlapStart, overlapDur, bar) {
+  if (!(overlapDur > 0)) return overlapStart;
+  if (!(bar > 0) || overlapDur < bar * 2) return overlapStart + overlapDur / 2;
+  return overlapStart + Math.round(overlapDur / 2 / bar) * bar;
+}
+
 export function trackEnvelope(item, prev) {
   const tr = item.track;
-  const playDur = item.playDur;
+  let playDur = item.playDur;
+  const inType = prev ? prev.track.out && prev.track.out.type : null;
+  const outType = tr.out ? tr.out.type : null;
+  let fadeIn = Math.min(prev ? prev.overlap : 1.5, playDur * 0.5);
+  let fadeOut = Math.min(item.overlap, playDur * 0.5);
+  // a cut is a cut: the outgoing track stops on the bar, the next one is
+  // already at full level. A drop keeps its short filter rise on the way in.
+  if (outType === 'cut') {
+    // stop exactly where the next track comes in, not a beat later
+    playDur = Math.max(0.3, playDur - fadeOut);
+    fadeOut = 0.012;
+  }
+  if (inType === 'cut') fadeIn = Math.min(fadeIn, 0.012);
   return {
     playDur,
-    fadeIn: Math.min(prev ? prev.overlap : 1.5, playDur * 0.5),
-    fadeOut: Math.min(item.overlap, playDur * 0.5),
-    inType: prev ? prev.track.out && prev.track.out.type : null,
-    outType: tr.out ? tr.out.type : null,
+    fadeIn,
+    fadeOut,
+    inType,
+    outType,
+    trimDb: loudnessTrim(tr.loudness),
+    tail: outType === 'echo' ? ECHO_TAIL : 0,
   };
 }
 
@@ -50,20 +83,74 @@ export function trackEnvelope(item, prev) {
 // Returns { input, output, nodes }.
 export function wireTrack(ctx, { at, env, beat, now = 0 }) {
   const { playDur, fadeIn, fadeOut, inType, outType } = env;
+  const bar = beat * 4;
 
+  // loudness trim first, so everything after it sees a level-matched track
+  const trim = ctx.createGain();
+  trim.gain.value = Math.pow(10, (env.trimDb || 0) / 20);
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
   filter.Q.value = 0.5;
   filter.frequency.value = 20000;
+  // the "bass" knob of a DJ mixer: a low shelf the blends swap over
+  const lows = ctx.createBiquadFilter();
+  lows.type = 'lowshelf';
+  lows.frequency.value = 150;
+  lows.gain.value = 0;
   const duck = ctx.createGain();
   duck.gain.value = 1;
   const fadeInNode = ctx.createGain();
   const fadeOutNode = ctx.createGain();
-  filter.connect(duck);
+  const out = ctx.createGain();
+  trim.connect(filter);
+  filter.connect(lows);
+  lows.connect(duck);
   duck.connect(fadeInNode);
   fadeInNode.connect(fadeOutNode);
+  fadeOutNode.connect(out);
+  const nodes = [trim, filter, lows, duck, fadeInNode, fadeOutNode, out];
 
   const end = at + playDur;
+
+  // bass swap on long blends: the incoming track enters with its lows cut,
+  // and on one bar line the two basslines trade places over a single beat
+  const kill = (t, up) => {
+    const s0 = Math.max(t, now);
+    if (t + beat <= now) { lows.gain.setValueAtTime(up ? 0 : LOW_KILL_DB, now); return; }
+    lows.gain.setValueAtTime(up ? LOW_KILL_DB : 0, s0);
+    lows.gain.linearRampToValueAtTime(up ? 0 : LOW_KILL_DB, t + beat);
+  };
+  if (inType === 'blend' && fadeIn >= bar * 2) {
+    lows.gain.setValueAtTime(LOW_KILL_DB, Math.max(0, Math.min(at, now)));
+    kill(swapTime(at, fadeIn, bar), true);
+  }
+  if (outType === 'blend' && fadeOut >= bar * 2) {
+    kill(swapTime(end - fadeOut, fadeOut, bar), false);
+  }
+
+  // echo out: a tempo-synced, thinned delay is opened as the dry fades, then
+  // keeps ringing after the track has stopped
+  if (outType === 'echo' && fadeOut > 0.05) {
+    const send = ctx.createGain();
+    const delay = ctx.createDelay(4);
+    const fb = ctx.createGain();
+    const thin = ctx.createBiquadFilter();
+    delay.delayTime.value = Math.min(3.9, beat * 0.75);
+    fb.gain.value = 0.55;
+    thin.type = 'highpass';
+    thin.frequency.value = 300;
+    send.gain.value = 0;
+    duck.connect(send);
+    send.connect(delay);
+    delay.connect(thin);
+    thin.connect(fb);
+    fb.connect(delay);
+    thin.connect(out);
+    const open = Math.max(end - fadeOut, now);
+    send.gain.setValueAtTime(0, open);
+    send.gain.linearRampToValueAtTime(0.9, Math.max(open + 0.01, end - fadeOut + beat));
+    nodes.push(send, delay, fb, thin);
+  }
 
   // transition filtering
   if ((inType === 'filter' || inType === 'drop') && fadeIn > 0.05 && at + fadeIn > now) {
@@ -102,7 +189,7 @@ export function wireTrack(ctx, { at, env, beat, now = 0 }) {
     scheduleFade(fadeOutNode.gain, { up: false, start: end - fadeOut, dur: fadeOut, now, scale: 1 });
   }
 
-  return { input: filter, output: fadeOutNode, nodes: [filter, duck, fadeInNode, fadeOutNode] };
+  return { input: trim, output: out, nodes };
 }
 
 // Master bus: songs pass through the GENRE FLIP chain, the generated bed goes
@@ -114,9 +201,17 @@ export function buildMasterBus(ctx, { style = 'techno', flip = 0.7, bpm = 140 } 
   comp.ratio.value = 4;
   comp.attack.value = 0.004;
   comp.release.value = 0.22;
+  // a brick-wall-ish limiter after the glue: louder tracks can't clip
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -1.5;
+  limiter.knee.value = 0;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.001;
+  limiter.release.value = 0.08;
   const master = ctx.createGain();
   master.gain.value = 0.82;
-  comp.connect(master);
+  comp.connect(limiter);
+  limiter.connect(master);
 
   const songBus = ctx.createGain();
   songBus.gain.value = 1;
@@ -142,7 +237,7 @@ export function buildMasterBus(ctx, { style = 'techno', flip = 0.7, bpm = 140 } 
     songBus, bedBus, output: master, comp, fx,
     drop() {
       try { if (fx) fx.drop(); } catch { /* ignore */ }
-      for (const n of [songBus, bedBus, comp, master]) { try { n.disconnect(); } catch { /* ignore */ } }
+      for (const n of [songBus, bedBus, comp, limiter, master]) { try { n.disconnect(); } catch { /* ignore */ } }
     },
   };
 }
@@ -229,6 +324,7 @@ export function timelinePeaks(timeline, peaksById, buckets = 1400) {
 }
 
 export default {
+  loudnessTrim, swapTime, LOUDNESS_TARGET, ECHO_TAIL,
   fadeValue, scheduleFade, trackEnvelope, wireTrack, buildMasterBus, scheduleBed,
   arcLevelAt, makeBedBuffer, timelinePeaks,
 };

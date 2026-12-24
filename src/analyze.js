@@ -283,6 +283,106 @@ export function vocalHeuristic(channel, sr) {
 }
 
 /* ------------------------------------------------------------------ *
+ * Beat grid: where the kick lands, and which kick is beat one          *
+ * ------------------------------------------------------------------ */
+
+// Low-band onset envelope: rising energy below ~150 Hz, one value per hop.
+// Kicks dominate it, which is exactly what has to line up between tracks.
+export function lowBandFlux(channel, sr, hop = 256) {
+  const a = 1 - Math.exp((-2 * Math.PI * 150) / sr);
+  const frames = Math.floor(channel.length / hop);
+  const env = new Float32Array(frames);
+  let lp = 0;
+  let prev = 0;
+  for (let f = 0; f < frames; f++) {
+    let e = 0;
+    const off = f * hop;
+    for (let i = 0; i < hop; i++) {
+      lp += a * (channel[off + i] - lp);
+      e += lp * lp;
+    }
+    const d = e - prev;
+    env[f] = d > 0 ? d : 0;
+    prev = e;
+  }
+  return { env, rate: sr / hop };
+}
+
+// Pure: given an onset envelope and a tempo, find the beat phase (seconds
+// into the window where beats fall) and which of the four beats in a bar is
+// beat one (the strongest low-end accent). Returns the first downbeat time.
+export function beatGridFromEnvelope(env, rate, bpm, { bins = 48 } = {}) {
+  if (!(bpm > 0) || env.length < rate * 2) return { beatPhase: 0, downbeat: 0, confidence: 0 };
+  const period = 60 / bpm;
+  // 1. phase histogram, energy-weighted
+  const hist = new Float64Array(bins);
+  let total = 0;
+  for (let i = 0; i < env.length; i++) {
+    const w = env[i];
+    if (!(w > 0)) continue;
+    const phase = ((i / rate) % period) / period;
+    hist[Math.floor(phase * bins) % bins] += w;
+    total += w;
+  }
+  if (!(total > 0)) return { beatPhase: 0, downbeat: 0, confidence: 0 };
+  let best = 0;
+  let bestBin = 0;
+  for (let b = 0; b < bins; b++) {
+    const smooth = hist[(b + bins - 1) % bins] * 0.5 + hist[b] + hist[(b + 1) % bins] * 0.5;
+    if (smooth > best) { best = smooth; bestBin = b; }
+  }
+  const beatPhase = ((bestBin + 0.5) / bins) * period;
+  // 2. which beat of the bar carries the most low-end weight
+  const acc = new Float64Array(4);
+  const win = Math.max(1, Math.round(rate * 0.035));
+  for (let k = 0, t = beatPhase; t * rate < env.length; k++, t += period) {
+    const c = Math.round(t * rate);
+    let e = 0;
+    for (let j = Math.max(0, c - win); j <= Math.min(env.length - 1, c + win); j++) e += env[j];
+    acc[k % 4] += e;
+  }
+  let beatOne = 0;
+  for (let k = 1; k < 4; k++) if (acc[k] > acc[beatOne]) beatOne = k;
+  const sorted = [...acc].sort((x, y) => y - x);
+  const confidence = sorted[0] > 0 ? Math.max(0, Math.min(1, (sorted[0] - sorted[1]) / sorted[0] * 4)) : 0;
+  return { beatPhase, downbeat: beatPhase + beatOne * period, confidence: Math.round(confidence * 100) / 100 };
+}
+
+export function beatGrid(channel, sr, bpm) {
+  const { env, rate } = lowBandFlux(channel, sr);
+  return beatGridFromEnvelope(env, rate, bpm);
+}
+
+// Integrated loudness, close to LUFS: a cheap K-weighting (high-pass for the
+// sub, a lift above ~1.5 kHz) and BS.1770-style gating over 400 ms blocks.
+export function loudness(channel, sr) {
+  const hp = 1 - Math.exp((-2 * Math.PI * 60) / sr);
+  const sh = 1 - Math.exp((-2 * Math.PI * 1500) / sr);
+  const block = Math.max(1, Math.round(sr * 0.4));
+  const blocks = [];
+  let low = 0;
+  let mid = 0;
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i < channel.length; i++) {
+    low += hp * (channel[i] - low);
+    const x = channel[i] - low;               // high-passed
+    mid += sh * (x - mid);
+    const k = x + 0.58 * (x - mid);           // ~+4 dB shelf above 1.5 kHz
+    sum += k * k;
+    if (++n === block) { blocks.push(sum / n); sum = 0; n = 0; }
+  }
+  if (n > block / 2) blocks.push(sum / n);
+  const toLufs = (ms) => -0.691 + 10 * Math.log10(ms || 1e-12);
+  const abs = blocks.filter((ms) => toLufs(ms) > -70);
+  if (!abs.length) return -70;
+  const mean = abs.reduce((a, b) => a + b, 0) / abs.length;
+  const gated = abs.filter((ms) => toLufs(ms) > toLufs(mean) - 10);
+  const g = gated.length ? gated.reduce((a, b) => a + b, 0) / gated.length : mean;
+  return Math.round(toLufs(g) * 10) / 10;
+}
+
+/* ------------------------------------------------------------------ *
  * One-shot analysis                                                   *
  * ------------------------------------------------------------------ */
 
@@ -293,9 +393,13 @@ export function analyzeChannel(channel, sr, { maxSeconds = 60 } = {}) {
   const tempo = estimateTempo(env, rate);
   const chroma = chromaFromChannel(safe, sr);
   const key = keyFromChroma(chroma);
+  const grid = beatGrid(safe, sr, tempo.bpm);
   return {
     bpm: tempo.bpm,
     bpmConfidence: tempo.confidence,
+    downbeat: Math.round(grid.downbeat * 1000) / 1000,   // seconds into this window
+    beatConfidence: grid.confidence,
+    loudness: loudness(safe, sr),
     key: key.note,
     mode: key.mode,
     camelot: key.camelot,
@@ -311,4 +415,5 @@ export function analyzeChannel(channel, sr, { maxSeconds = 60 } = {}) {
 export default {
   computePeaks, spectralFlux, estimateTempo, chromaFromChannel, keyFromChroma,
   bandEnergies, rms, energyScore, vocalHeuristic, analyzeChannel, NOTE_NAMES,
+  lowBandFlux, beatGridFromEnvelope, beatGrid, loudness,
 };

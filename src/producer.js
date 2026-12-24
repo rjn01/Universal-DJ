@@ -209,7 +209,7 @@ export class SetProducer {
       );
       const analysis = analyzeChannel(channel, buffer.sampleRate, { maxSeconds: 45 });
       analysed.push({
-        ...item, track, fidelity, buffer: engine === 'live' ? null : buffer, analysis, duration,
+        ...item, track, fidelity, buffer: engine === 'live' ? null : buffer, analysis, duration, windowStart: start,
         peaks: computePeaks(buffer.getChannelData(0), engine === 'live' ? 480 : 96),
       });
     }
@@ -224,6 +224,10 @@ export class SetProducer {
       providerId: a.track.id || '',
       query: `${a.entry.artist || a.track.artist || ''} ${a.entry.title || a.track.title || ''}`.trim(),
       bpm: a.analysis.bpm,
+      // first downbeat in file time: the analysis window started at a.windowStart
+      gridOffset: Number.isFinite(a.analysis.downbeat) && a.analysis.beatConfidence > 0
+        ? (a.windowStart || 0) + a.analysis.downbeat : null,
+      loudness: a.analysis.loudness,
       key: a.analysis.key,
       mode: a.analysis.mode,
       camelot: a.analysis.camelot,

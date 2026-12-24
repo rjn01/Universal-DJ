@@ -102,7 +102,7 @@ export class LiveSet {
       if (!s.voices.has(item.index)) this.spawn(item, s);
     }
     for (const [index, voice] of s.voices) {
-      if (!wanted.has(index) && t > voice.end + 0.5) this.kill(voice, s, index);
+      if (!wanted.has(index) && t > voice.end + 0.5 + voice.tail) this.kill(voice, s, index);
     }
   }
 
@@ -129,7 +129,7 @@ export class LiveSet {
     node.connect(strip.input);
     strip.output.connect(s.bus.songBus);
 
-    const voice = { el, node, strip, end: item.start + env.playDur, timers: [] };
+    const voice = { el, node, strip, end: item.start + env.playDur, tail: env.tail || 0, timers: [] };
     s.voices.set(item.index, voice);
 
     const begin = () => {
