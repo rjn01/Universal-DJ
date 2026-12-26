@@ -90,3 +90,45 @@ test('scene queries lead with the chosen style, then the scene words', async () 
   assert.deepEqual(sceneQueries('global', 'techno'), []);
   assert.ok(SCENES.latin.charts.includes('Latin'));
 });
+
+import { searchAudius, audiusHealth, _setAudiusTransport, AudiusDown } from '../src/audius.js';
+
+function fakeFetch(responses) {
+  const calls = [];
+  const f = async (url) => {
+    calls.push(url);
+    const r = responses.length > 1 ? responses.shift() : responses[0];
+    if (r === 'net') throw new TypeError('Failed to fetch');
+    return { ok: r < 400, status: r, json: async () => ({ data: [] }) };
+  };
+  f.calls = calls;
+  return f;
+}
+
+test('audius: one retry on a 503, then success', async () => {
+  const f = fakeFetch([503, 200]);
+  _setAudiusTransport({ fetch: f, sleep: async () => {} });
+  assert.deepEqual(await searchAudius('x'), []);
+  assert.equal(f.calls.length, 2);
+  assert.equal(audiusHealth().fails, 0);
+});
+
+test('audius: a 404 is not retried', async () => {
+  const f = fakeFetch([404]);
+  _setAudiusTransport({ fetch: f, sleep: async () => {} });
+  await assert.rejects(searchAudius('x'), /audius 404/);
+  assert.equal(f.calls.length, 1);
+  assert.equal(audiusHealth().fails, 0);
+});
+
+test('audius: breaker opens after 3 failed calls and then fails fast', async () => {
+  const f = fakeFetch(['net']);
+  _setAudiusTransport({ fetch: f, sleep: async () => {} });
+  for (let i = 0; i < 3; i++) await assert.rejects(searchAudius('x'));
+  assert.equal(f.calls.length, 6);
+  assert.equal(audiusHealth().down, true);
+  await assert.rejects(searchAudius('x'), AudiusDown);
+  assert.equal(f.calls.length, 6, 'no network call while open');
+  _setAudiusTransport({});
+  assert.equal(audiusHealth().down, false);
+});

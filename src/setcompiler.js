@@ -368,6 +368,9 @@ export function compileSet(tracks, {
     );
   }
 
+  const short = lengthShortfall(sequence, mode, seconds);
+  if (short) warnings.unshift(short);
+
   return {
     name,
     bpm: targetBpm,
@@ -408,8 +411,25 @@ export function explainTrack(track, prev) {
   return bits.join(' · ');
 }
 
+// Honest length: in Club/Full mode, 30-second previews and generated stand-ins
+// can't play for minutes, so the set comes out shorter than chosen. Say so,
+// with numbers. Returns a sentence or ''.
+export const PER_TRACK_SEC = { club: 120, full: 240 };
+export function lengthShortfall(tracks, mode, seconds) {
+  if (!PER_TRACK_SEC[mode] || !tracks.length) return '';
+  const short = tracks.filter((t) => t.fidelity === 'preview' || t.fidelity === 'synth');
+  if (!short.length) return '';
+  const full = tracks.filter((t) => !short.includes(t));
+  const fullSec = full.reduce((sum, t) => sum + Math.min(PER_TRACK_SEC[mode] * (mode === 'full' ? 2 : 1), Math.max(60, Number(t.duration) || PER_TRACK_SEC[mode])), 0);
+  const expected = fullSec + short.length * PER_TRACK_SEC[mode] * 0.85;
+  if (seconds >= expected * 0.8) return '';
+  const mins = (x) => Math.max(1, Math.round(x / 60));
+  const kind = short.every((t) => t.fidelity === 'synth') ? 'stand-ins' : '30-second previews';
+  return `${short.length} of ${tracks.length} songs are ${kind}, so this set runs ~${mins(seconds)} min instead of ~${mins(expected)}.`;
+}
+
 export default {
   TRANSITIONS, warpPlan, transitionCost, pickTransition, overlapBars, barSeconds,
   orderTracks, polishOrder, compileSet, planSummary, explainTrack, pickInSec,
-  foldTempo, targetTempo, medianTempo, pickBars, snapToDownbeat, sectionStart, availableSeconds, LENGTHS, LENGTH_NAMES,
+  foldTempo, targetTempo, medianTempo, pickBars, lengthShortfall, snapToDownbeat, sectionStart, availableSeconds, LENGTHS, LENGTH_NAMES,
 };

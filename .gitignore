@@ -35,3 +35,6 @@ Thumbs.db
 # test output
 coverage/
 .nyc_output/
+
+# built site (scripts/build-site.mjs)
+_site/

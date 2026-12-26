@@ -11,10 +11,11 @@ import { KITS, KIT_NAMES } from './techno.js';
 import { TRANSITIONS } from './setcompiler.js';
 import { camelotNote } from './camelot.js';
 import { installDebug } from './debug.js';
+import { startAnalytics, track } from './analytics.js';
 import { LiveSet } from './liveset.js';
 import { STYLES, getRig } from './config.js';
 import { LENGTHS, LENGTH_NAMES } from './setcompiler.js';
-import { instantCrate, SCENES, SCENE_NAMES } from './audius.js';
+import { instantCrate, SCENES, SCENE_NAMES, audiusHealth } from './audius.js';
 import { isShortcutTarget } from './keys.js';
 import { Guide } from './guide.js';
 import { mountGuilloche } from './guilloche.js';
@@ -216,7 +217,7 @@ function ensureAudio() {
   const ctx = new AC();
   state.ctx = ctx;
   state.offlinePlayer = new SetPlayer(ctx);
-  state.offlinePlayer.onended = () => setPlaying(false);
+  state.offlinePlayer.onended = () => { setPlaying(false); track('set-finished', 'quick'); };
   state.player = state.offlinePlayer;
   state.producer = new SetProducer(ctx);
   setStatus('ready', 'on');
@@ -526,7 +527,7 @@ async function mixIt() {
 
     if (result.engine === 'live') {
       const live = new LiveSet(state.ctx, result.live);
-      live.onended = () => setPlaying(false);
+      live.onended = () => { setPlaying(false); track('set-finished', state.length); };
       live.onerror = (err, item) => toast(`could not stream ${item.track.title} — skipping`);
       state.player = live;
     } else {
@@ -556,6 +557,7 @@ async function mixIt() {
     logLine(`done · ${result.plan.tracks.length} tracks · ${fmtTime(state.player.duration)}`);
     hideOverlay();
     toast(`${fmtTime(state.player.duration)} ${STYLES[state.style].label} set · ${full}/${result.plan.tracks.length} full-length`);
+    track('mix-done', `${state.style}/${result.plan.length || state.length}`);
 
     updateHeaderAt(0);
     state.player.play(0);
@@ -571,6 +573,7 @@ async function mixIt() {
       toast(state.hasSet ? 'cancelled — the current set keeps playing' : 'cancelled');
     } else {
       console.error(err);
+      track('mix-failed');
       setStatus('failed', 'err');
       els.ovTitle.textContent = `Could not produce the set: ${(err && err.message) || String(err)}`;
       els.ovClose.textContent = 'close';
@@ -946,6 +949,7 @@ async function shareSet() {
     history.replaceState(null, '', `#s=${encodeRecipe(state.recipe)}`);
   } catch { /* ignore */ }
   const ok = await copyText(url);
+  track('share-click');
   toast(ok ? 'link copied — anyone can re-render this set' : 'could not copy — the URL is in the address bar');
 }
 
@@ -1102,6 +1106,7 @@ async function instantSet() {
   els.instant.disabled = true;
   setStatus('digging', 'busy');
   toast(`digging through trending ${label}…`);
+  track('instant-set', `${state.scene}/${state.style}`);
   try {
     els.ticket.classList.add('tearing');
     state.pendingScene = state.scene;
@@ -1122,7 +1127,10 @@ async function instantSet() {
     await mixIt();
   } catch (err) {
     setStatus('idle');
-    toast(`instant set failed — ${(err && err.message) || err}. Check your connection.`);
+    if (audiusHealth().down) track('audius-down');
+    toast(audiusHealth().down || (err && err.name === 'AudiusDown')
+      ? 'Audius, our music source, is slow right now. Try again in a minute, or tap Demo.'
+      : `instant set failed — ${(err && err.message) || err}. Check your connection.`);
   } finally {
     els.instant.disabled = false;
     els.ticket.classList.remove('tearing');
@@ -1545,6 +1553,7 @@ function loadShared(recipe) {
 
 function boot() {
   window.dbg = installDebug();
+  startAnalytics();
   window.__UDJ = state;
   fillSelects();
   placeSections('empty');
@@ -1556,7 +1565,7 @@ function boot() {
 
   const shared = readShareFromHash();
   if (shared) {
-    try { loadShared(shared); } catch (err) { console.warn(err); }
+    try { loadShared(shared); track('opened-from-share'); } catch (err) { console.warn(err); }
     clearHash();
   }
 

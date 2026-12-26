@@ -100,6 +100,35 @@ export function renderBeds(plan) {
   return { bedPcm, beds, bedRoots };
 }
 
+// The source cache holds compressed songs (and synth PCM). It is capped by
+// bytes, not count: 80 long tracks could pass 500 MB and crash a phone tab.
+// The most recently used entries are always kept so the set on screen can
+// still be exported.
+export const CACHE_MAX_BYTES = 200 * 1024 * 1024;
+export const CACHE_KEEP = 24;
+
+export function entryBytes(e) {
+  if (!e) return 0;
+  if (e.blob && Number.isFinite(e.blob.size)) return e.blob.size;
+  const p = e.pcm;
+  if (p) return ((p.left && p.left.byteLength) || 0) + ((p.right && p.right !== p.left && p.right.byteLength) || 0);
+  return 0;
+}
+
+// Evict oldest-first (Map order = least recently used) until under budget.
+export function evictToFit(cache, maxBytes = CACHE_MAX_BYTES, keep = CACHE_KEEP) {
+  let total = 0;
+  for (const e of cache.values()) total += entryBytes(e);
+  const dropped = [];
+  for (const [id, e] of cache) {
+    if (total <= maxBytes || cache.size <= keep) break;
+    total -= entryBytes(e);
+    cache.delete(id);
+    dropped.push(id);
+  }
+  return { total, dropped };
+}
+
 export class SetProducer {
   constructor(ctx) {
     this.ctx = ctx;
@@ -110,7 +139,12 @@ export class SetProducer {
   // song is ~5 MB compressed versus ~110 MB decoded.
   async loadSource(track) {
     const cached = this.cache.get(track.id);
-    if (cached) return cached;
+    if (cached) {
+      // refresh its place: Map order doubles as least-recently-used order
+      this.cache.delete(track.id);
+      this.cache.set(track.id, cached);
+      return cached;
+    }
     let entry;
     if (track._file) {
       entry = { blob: track._file, pcm: null };
@@ -120,7 +154,7 @@ export class SetProducer {
     }
     this.cache.set(track.id, entry);
     // never let the cache grow without bound across many sets
-    while (this.cache.size > 80) this.cache.delete(this.cache.keys().next().value);
+    evictToFit(this.cache);
     return entry;
   }
 
@@ -222,6 +256,7 @@ export class SetProducer {
         track = gen;
         fidelity = 'synth';
         this.cache.set(gen.id, { blob: null, pcm: gen._pcm });
+        evictToFit(this.cache);
         buffer = pcmToBuffer(this.ctx, gen._pcm);
       }
       const duration = buffer.duration;

@@ -209,3 +209,31 @@ test('bed ignores a key that would last under 4 bars', () => {
   const segs = bedSegments(timeline, [55, 61.7, 55]);
   assert.deepEqual(segs, [{ root: 55, from: 0, to: 100 }]);
 });
+
+import { evictToFit, entryBytes } from '../src/producer.js';
+
+test('source cache is capped by bytes, keeps the newest entries', () => {
+  const mb = 1024 * 1024;
+  const cache = new Map();
+  for (let i = 0; i < 10; i++) cache.set(`t${i}`, { blob: { size: 30 * mb }, pcm: null });
+  const { total, dropped } = evictToFit(cache, 100 * mb, 2);
+  assert.deepEqual(dropped, ['t0', 't1', 't2', 't3', 't4', 't5', 't6']);
+  assert.equal(total, 90 * mb);
+  // never below `keep`, even over budget
+  const big = new Map([['a', { blob: { size: 500 * mb } }], ['b', { blob: { size: 500 * mb } }]]);
+  assert.equal(evictToFit(big, 100 * mb, 2).dropped.length, 0);
+  assert.equal(entryBytes({ pcm: { left: new Float32Array(10), right: new Float32Array(10) } }), 80);
+});
+
+import { lengthShortfall } from '../src/setcompiler.js';
+
+test('length warning: says how many previews cut the set short', () => {
+  const t = (fidelity, duration = 240) => ({ fidelity, duration });
+  const tracks = [t('full'), t('full'), t('full'), t('full'), t('preview', 30), t('preview', 30), t('preview', 30), t('preview', 30)];
+  const msg = lengthShortfall(tracks, 'club', 600);
+  assert.match(msg, /^4 of 8 songs are 30-second previews, so this set runs ~10 min instead of ~\d+\.$/);
+  assert.equal(lengthShortfall(tracks, 'quick', 200), '', 'quick mode never warns');
+  assert.equal(lengthShortfall(tracks.map(() => t('full')), 'club', 600), '', 'no previews, no warning');
+  assert.equal(lengthShortfall(tracks, 'club', 99999), '', 'long enough anyway');
+  assert.match(lengthShortfall([t('synth', 30), t('synth', 30)], 'club', 60), /stand-ins/);
+});

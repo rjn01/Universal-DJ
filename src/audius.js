@@ -74,16 +74,72 @@ export function mapAudiusResults(results, { songsOnly = true } = {}) {
     });
 }
 
-async function getJson(url, timeout = 10000) {
+// Audius is a network of community nodes; a bad hour happens. Each call gets
+// one retry with backoff on network errors, 429 and 5xx. After 3 failures in a
+// row the breaker opens for a minute: calls fail at once, so searches fall
+// through to previews and synth instead of hanging on every song.
+const BREAKER_FAILS = 3;
+const BREAKER_MS = 60000;
+const breaker = { fails: 0, openUntil: 0 };
+let fetchImpl = (...args) => fetch(...args);
+let sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// test seam: swap fetch/sleep/clock, reset the breaker
+export function _setAudiusTransport({ fetch: f, sleep: z } = {}) {
+  if (f) fetchImpl = f;
+  if (z) sleep = z;
+  breaker.fails = 0;
+  breaker.openUntil = 0;
+}
+
+export function audiusHealth(now = Date.now()) {
+  return { down: now < breaker.openUntil, fails: breaker.fails, retryAt: breaker.openUntil };
+}
+
+export class AudiusDown extends Error {
+  constructor(msg = 'Audius is not answering right now') { super(msg); this.name = 'AudiusDown'; }
+}
+
+const retryable = (status) => status === 429 || status >= 500;
+
+async function getOnce(url, timeout) {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeout) : 0;
   try {
-    const res = await fetch(url, controller ? { signal: controller.signal } : {});
-    if (!res.ok) throw new Error(`audius ${res.status}`);
+    const res = await fetchImpl(url, controller ? { signal: controller.signal } : {});
+    if (!res.ok) {
+      const err = new Error(`audius ${res.status}`);
+      err.retry = retryable(res.status);
+      throw err;
+    }
     return await res.json();
+  } catch (err) {
+    if (err && err.retry === undefined) err.retry = true;   // network error / timeout
+    throw err;
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function getJson(url, timeout = 10000) {
+  if (Date.now() < breaker.openUntil) throw new AudiusDown();
+  let last;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const data = await getOnce(url, timeout);
+      breaker.fails = 0;
+      return data;
+    } catch (err) {
+      last = err;
+      if (!err.retry) break;
+      if (attempt === 0) await sleep(600 + Math.random() * 400);
+    }
+  }
+  if (last && last.retry) {
+    breaker.fails += 1;
+    if (breaker.fails >= BREAKER_FAILS) breaker.openUntil = Date.now() + BREAKER_MS;
+  }
+  throw last;
 }
 
 export async function searchAudius(query, limit = 8) {

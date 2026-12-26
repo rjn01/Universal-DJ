@@ -48,3 +48,15 @@ test('steps whose target is missing or hidden are skipped', () => {
   const map = { a: shown, b: hidden, c: null };
   assert.deepEqual(visibleSteps(steps, (s) => map[s.target]).map((s) => s.target), ['a']);
 });
+
+import { debugVisible } from '../src/debug.js';
+
+test('debug panel is hidden from visitors', () => {
+  const store = (v) => ({ getItem: () => v });
+  assert.equal(debugVisible({ hostname: 'rjn01.github.io', search: '' }, store(null)), false);
+  assert.equal(debugVisible({ hostname: 'rjn01.github.io', search: '?debug' }, store(null)), true);
+  assert.equal(debugVisible({ hostname: 'rjn01.github.io', search: '?r=abc&debug=1' }, store(null)), true);
+  assert.equal(debugVisible({ hostname: 'rjn01.github.io', search: '?debugger' }, store(null)), false);
+  assert.equal(debugVisible({ hostname: 'localhost', search: '' }, store(null)), true);
+  assert.equal(debugVisible({ hostname: 'x.app', search: '' }, store('1')), true);
+});
